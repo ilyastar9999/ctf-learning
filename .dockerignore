@@ -1,0 +1,35 @@
+# --- dependencies & build artifacts (rebuilt inside the image) ---
+node_modules
+.next
+out
+build
+
+# --- logs ---
+*.log
+
+# --- git ---
+.git
+.gitignore
+.gitattributes
+
+# --- env & secrets (set DATABASE_URL etc. via ENV / compose) ---
+.env
+.env*.local
+
+# --- project dirs not needed inside the image ---
+download
+upload
+examples
+mini-services
+skills
+scripts
+tests
+
+# --- docker files themselves ---
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# --- misc host files ---
+Caddyfile
+.DS_Store

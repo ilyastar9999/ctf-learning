@@ -1,0 +1,29 @@
+name: windows-dojo
+
+services:
+  dojo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: windows-dojo:latest
+    container_name: windows-dojo
+    init: true
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: file:/app/db/custom.db
+      TZ: Europe/Moscow
+    volumes:
+      # persist the SQLite scaffold DB on the host
+      - ./db:/app/db
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:3000/api').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
