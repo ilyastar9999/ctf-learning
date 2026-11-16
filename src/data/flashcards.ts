@@ -1,7 +1,7 @@
 import type { Flashcard } from '@/data/types';
 
 /**
- * 72 флеш-карты по всему курсу. Группы: внутренности, re, форензика, ad, телеметрия, сеть.
+ * 80 флеш-карт по всему курсу. Группы: внутренности, re, форензика, ad, телеметрия, сеть.
  * Термин уникален; инлайн-разметка: **жирный** и `код`.
  */
 export const flashcards: Flashcard[] = [
@@ -83,4 +83,13 @@ export const flashcards: Flashcard[] = [
   { term: 'C2', def: 'Command and Control — канал управления имплантом (HTTP/HTTPS/DNS); интервалы beacon и джиттер — объект детекта.', group: 'сеть' },
   { term: 'NTLM Relay', def: 'Перехват NTLM-аутентификации и релей на другую службу (SMB/LDAP); защита — обязательная подпись SMB/LDAP и EPA.', group: 'сеть' },
   { term: 'LLMNR', def: 'Link-Local Multicast Name Resolution (UDP 5355): резолв имён в сегменте; спуфинг ответа захватывает NTLM-хеш жертвы.', group: 'сеть' },
+  // --- инструменты (m13/m14) ---
+  { term: 'INT3', def: 'Однобайтовый опкод (0xCC) программного брейкпоинта: отладчик подменяет инструкцию. Дёшево и безлимитно, но виден self-check; альтернатива — hardware bp (DR0–DR3).', group: 're' },
+  { term: 'Shadow Space', def: '32 байта стека, которые caller обязан выделить перед call в x64: место для сохранения RCX/RDX/R8/R9. Пятый аргумент лежит выше — [rsp+0x28].', group: 'внутренности' },
+  { term: 'Scylla', def: 'Плагин x64dbg для распаковки: IAT Autosearch → Get Imports → Dump → Fix Dump. Результат — образ с восстановленными импортами, снятый с OEP.', group: 're' },
+  { term: 'ScyllaHide', def: 'Плагин x64dbg, скрывающий отладчик: PEB-флаги, NtQueryInformationProcess, тайминги, окна. Профили Basic/Full против анти-анализа.', group: 're' },
+  { term: 'API Monitor', def: 'rohitab-инструмент: перехват user-mode API с разбором аргументов и буферов. Показывает расшифрованные строки там, где программа передаёт их системе.', group: 're' },
+  { term: 'Process Hacker', def: 'System Informer: менеджер процессов с вкладками Handles/Threads/Memory/Token. Быстрые детекты: хендл на LSASS, поток вне модулей, PAGE_EXECUTE без модуля.', group: 'телеметрия' },
+  { term: 'NAME NOT FOUND', def: 'Фильтр ProcMon: несуществующие пути, которые программа проверяет. Показывает триггеры поведения: конфиг, маркер песочницы, лицензию.', group: 'телеметрия' },
+  { term: 'Log-брейкпоинт', def: 'Брейкпоинт x64dbg без остановки: пишет шаблон в Log-вкладку (Format String: {utf16@rcx}). Датчик вызовов для длинных прогонов.', group: 're' },
 ];

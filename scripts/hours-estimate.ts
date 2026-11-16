@@ -10,6 +10,7 @@ import { glossary } from '../src/data/glossary';
 import { flashcards } from '../src/data/flashcards';
 import { quizzes } from '../src/data/quizzes';
 import { tasks } from '../src/data/tasks';
+import type { QuizQuestion } from '../src/data/types';
 
 const words = (s: unknown): number =>
   typeof s === 'string' ? s.trim().split(/\s+/).filter(Boolean).length : 0;
@@ -26,9 +27,8 @@ for (const m of modules) {
       if ('text' in b) theoryWords += words(b.text);
       if ('items' in b) for (const it of b.items) theoryWords += words(it);
       if ('rows' in b) for (const r of b.rows) theoryWords += r.map(String).map(words).reduce((a, c) => a + c, 0) * 0.6;
-      if ('columns' in b) for (const c of b.columns) theoryWords += words(c);
-      if (b.type === 'code' || b.type === 'commands') blocksWithCode++;
-      if (b.type === 'table' || b.type === 'compare') blocksWithTable++;
+      if (b.type === 'code') blocksWithCode++;
+      if (b.type === 'table') blocksWithTable++;
     }
     if (ch.summary) theoryWords += words(ch.summary);
   }
@@ -42,7 +42,7 @@ const refWords =
   artifacts.reduce((a, x) => a + words(x.name + x.desc + x.analysis), 0) +
   adtechniques.reduce((a, x) => a + words(x.name + x.desc + x.detection + x.events.map(ev => ev.note).join(' ')), 0) +
   tools.reduce((a, x) => a + words(x.name + x.desc + x.use), 0) +
-  glossary.reduce((a, x) => a + words(x.term + x.definition), 0);
+  glossary.reduce((a, x) => a + words(x.term + x.def), 0);
 
 // Тесты: ~75 сек на вопрос (прочитать, подумать, прочитать разбор)
 const allQuizQs: QuizQuestion[] = Object.values(quizzes).flat();
@@ -78,7 +78,7 @@ console.log(`Полный курс с практикой: ${Math.round(totalMin 
 const stageModules: Record<string, string[]> = {
   'stage-1': ['m01'], 'stage-2': ['m02', 'm03'], 'stage-3': ['m04'],
   'stage-4': ['m05', 'm06'], 'stage-5': ['m07', 'm08', 'm11'],
-  'stage-6': ['m09', 'm10'], 'stage-7': ['m12'],
+  'stage-6': ['m09', 'm10'], 'stage-7': ['m12'], 'stage-8': ['m13', 'm14'],
 };
 console.log('\n=== По стадиям ===');
 for (const [stage, mods] of Object.entries(stageModules)) {

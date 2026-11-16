@@ -50,4 +50,11 @@ export const roadmap: RoadmapStage[] = [
     modules: ['m12'],
     outcome: 'У тебя есть рабочий полигон и регулярные тренировки.',
   },
+  {
+    id: 'stage-8',
+    title: 'Стадия 8 — Инструментальный клинок',
+    goal: 'Довести руку до автоматизма: x64dbg от брейкпоинта до распаковки, API Monitor и ProcMon как стетоскоп, Process Hacker как хирургия живого процесса.',
+    modules: ['m13', 'm14'],
+    outcome: 'Дебаггишь чужой бинарь, снимаешь поведение через API Monitor и ведёшь живой ответ через Process Hacker.',
+  },
 ];

@@ -82,8 +82,9 @@ export function HomeView({ onNavigate }: { onNavigate: (v: View) => void }) {
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted-foreground">
             Большая интерактивная тренировочная база: WinAPI и NT-структуры ядра, каталог
-            журналов событий с детектом, PE-формат и реверс малвари, форензика артефактов
-            и памяти, полная война в Active Directory, Sysmon/ETW и сборка собственной
+            журналов событий с детектом, PE-формат и реверс малвари, практикум x64dbg
+            с нуля, API Monitor и ProcMon в динамике, форензика артефактов и памяти,
+            полная война в Active Directory, Sysmon/ETW и сборка собственной
             лаборатории. Теория, справочники, тесты и практические задания — в одном месте.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

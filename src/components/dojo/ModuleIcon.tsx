@@ -13,6 +13,8 @@ import {
   Swords,
   ClipboardList,
   Hammer,
+  Microscope,
+  ScanEye,
   LucideIcon,
 } from 'lucide-react';
 
@@ -29,6 +31,8 @@ const MAP: Record<string, LucideIcon> = {
   Swords,
   ClipboardList,
   Hammer,
+  Microscope,
+  ScanEye,
 };
 
 export function ModuleIcon({ name, className }: { name: string; className?: string }) {
