@@ -15,6 +15,7 @@ import {
   Hammer,
   Microscope,
   ScanEye,
+  Fingerprint,
   LucideIcon,
 } from 'lucide-react';
 
@@ -33,6 +34,7 @@ const MAP: Record<string, LucideIcon> = {
   Hammer,
   Microscope,
   ScanEye,
+  Fingerprint,
 };
 
 export function ModuleIcon({ name, className }: { name: string; className?: string }) {

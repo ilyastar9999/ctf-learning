@@ -13,6 +13,7 @@ import { m11 } from './m11';
 import { m12 } from './m12';
 import { m13 } from './m13';
 import { m14 } from './m14';
+import { m15 } from './m15';
 
 export const modules: Module[] = [
   m01,
@@ -29,6 +30,7 @@ export const modules: Module[] = [
   m12,
   m13,
   m14,
+  m15,
 ];
 
 export const moduleById = (id: string): Module | undefined =>

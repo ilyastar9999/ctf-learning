@@ -1,7 +1,7 @@
 import type { Flashcard } from '@/data/types';
 
 /**
- * 80 флеш-карт по всему курсу. Группы: внутренности, re, форензика, ad, телеметрия, сеть.
+ * 88 флеш-карт по всему курсу. Группы: внутренности, re, форензика, ad, телеметрия, сеть, инструменты.
  * Термин уникален; инлайн-разметка: **жирный** и `код`.
  */
 export const flashcards: Flashcard[] = [
@@ -52,6 +52,14 @@ export const flashcards: Flashcard[] = [
   { term: 'DPAPI', def: 'Data Protection API — шифрование пользовательских секретов (пароли браузера, мастер-ключи); офлайн-расшифровка при наличии контекста.', group: 'форензика' },
   { term: 'Volatility', def: 'Фреймворк memory forensics: pslist, psscan, malfind, netscan и другие плагины; Volatility 3 работает через symbol tables.', group: 'форензика' },
   { term: 'malfind', def: 'Плагин Volatility для поиска инъекций: VAD с PAGE_EXECUTE_READWRITE и подозрительной машинной последовательностью в начале страницы.', group: 'форензика' },
+  { term: 'E01', def: 'Expert Witness Format: raw-образ со сжатием, CRC на блок, встроенными хэшами и метаданными кейса; стандарт судебного съёма диска.', group: 'форензика' },
+  { term: 'Write Blocker', def: 'Аппаратный/программный барьер между диском-уликой и станцией, гарантирующий read-only на физическом уровне: анализ ведётся только с копией.', group: 'форензика' },
+  { term: 'Карвинг', def: 'Восстановление файлов из сырых секторов по сигнатурам заголовков/футеров (PhotoRec, Foremost, Autopsy): имена и пути не восстанавливаются.', group: 'форензика' },
+  { term: 'VSC', def: 'Volume Shadow Copy — теневая копия тома: снапшот прошлых состояний файлов и реестра; для форензика — «машина времени», её удаление — IOC.', group: 'форензика' },
+  { term: 'WinPmem', def: 'Open-source утилита съёма физической памяти Windows в raw: `winpmem.exe dump.raw`; хэш считается сразу после съёма.', group: 'форензика' },
+  { term: 'KAPE', def: 'Kroll Artifact Parser and Extractor: triage-сбор с живого хоста (Targets) и обработка EZ-тулзами в CSV (Modules) за ~15 минут вместо полного образа.', group: 'форензика' },
+  { term: 'VQL', def: 'Velociraptor Query Language — SQL-подобный язык запросов над плагинами (glob, parse_evtx, yara): основа хантов и client monitoring.', group: 'форензика' },
+  { term: 'Velociraptor', def: 'Клиент-серверная DFIR-платформа: агент на каждом хосте, веб-консоль, VFS, hunts по парку, offline collector для изолированных сетей.', group: 'форензика' },
   // --- телеметрия ---
   { term: 'IOC', def: 'Indicator of Compromise — наблюдаемый маркер компрометации: хеш, IP/C2, имя файла, mutex. Основа поисковых запросов.', group: 'телеметрия' },
   { term: 'YARA', def: 'Язык и движок сигнатур для классификации malware: правила со строками, hex и регулярками по файлам и памяти.', group: 'телеметрия' },

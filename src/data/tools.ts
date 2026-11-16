@@ -195,7 +195,43 @@ export const tools: ToolEntry[] = [
     license: 'free',
   },
 
+  {
+    name: 'FTK Imager',
+    category: 'DFIR',
+    desc: 'Бесплатный съёмщик образов от Exterro: E01/raw/AD1 с сегментами, хэшами и метаданными; просмотр VHD/E01 и Capture Memory.',
+    use: 'Снять судебный образ диска и проверить хэши источника и образа.',
+    license: 'free',
+  },
+  {
+    name: 'Autopsy',
+    category: 'DFIR',
+    desc: 'Открытый форензик-стенд (GUI над The Sleuth Kit): кейс, ingest-модули, keyword search, carving, timeline, теги и отчёты.',
+    use: 'Разобрать образ диска как кейс: артефакты, поиск IOC, хронология и HTML-отчёт.',
+    license: 'free',
+  },
+  {
+    name: 'OSFMount',
+    category: 'DFIR',
+    desc: 'Монтировщик образов (raw, E01, VHD) как read-only дисков с эмуляцией записи в RAM.',
+    use: 'Подключить образ read-only для Explorer и парсеров без изменения улики.',
+    license: 'free',
+  },
+  {
+    name: 'Velociraptor',
+    category: 'DFIR',
+    desc: 'Клиент-серверная DFIR-платформа: VQL-запросы к агентам, ханты по парку, VFS, client monitoring, offline collector.',
+    use: 'Удалённый триаж и реалтайм-мониторинг сотен хостов с одного сервера.',
+    license: 'free',
+  },
+
   // --- Память ---
+  {
+    name: 'WinPmem',
+    category: 'Память',
+    desc: 'Open-source съёмщик физической памяти Windows: драйвер читает RAM, вывод в raw, multipart-режим для больших объёмов.',
+    use: 'Первый шаг IR: дамп памяти живого хоста до выключения.',
+    license: 'free',
+  },
   {
     name: 'Volatility 3',
     category: 'Память',
