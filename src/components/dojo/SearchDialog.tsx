@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CommandDialog,
   CommandEmpty,
@@ -35,6 +35,15 @@ export function SearchDialog({
   onOpenChange: (v: boolean) => void;
   onNavigate: (v: View) => void;
 }) {
+  // Локальная фильтрация: cmdk получает только совпавшие элементы (shouldFilter=false),
+  // поэтому render-limits не отрезают новые записи до поиска.
+  const [q, setQ] = useState('');
+
+  const handleOpenChange = (v: boolean) => {
+    if (!v) setQ('');
+    onOpenChange(v);
+  };
+
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
@@ -51,23 +60,51 @@ export function SearchDialog({
     onNavigate(v);
   };
 
+  const needle = q.trim().toLowerCase();
+  const matches = (...parts: string[]) =>
+    needle === '' || parts.join(' ').toLowerCase().includes(needle);
+
+  const chapterItems = useMemo(
+    () =>
+      modules.flatMap((m) =>
+        m.chapters.map((ch) => ({
+          ch,
+          m,
+          kw: `${m.title} ${ch.title} ${ch.summary} ${ch.blocks
+            .flatMap((b) => ('text' in b ? [b.text] : []))
+            .join(' ')
+            .slice(0, 400)
+            .toLowerCase()}`,
+        })),
+      ),
+    [],
+  );
+
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandInput placeholder="Поиск: событие 4688, EPROCESS, Kerberoasting, Volatility…" />
+    <CommandDialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      command={{ shouldFilter: false }}
+    >
+      <CommandInput
+        value={q}
+        onValueChange={setQ}
+        placeholder="Поиск: событие 4688, EPROCESS, Kerberoasting, Volatility, fls, evtx…"
+      />
       <CommandList className="max-h-[420px]">
         <CommandEmpty>Ничего не найдено. Попробуй иначе — например «4624» или «PEB».</CommandEmpty>
 
         <CommandGroup heading="Модули">
           {limit(
-            modules.filter((m) => m.chapters.length > 0 || true).map((m) => ({
-              m,
-              kw: (m.title + ' ' + m.tagline).toLowerCase(),
-            })),
+            modules
+              .filter((m) =>
+                matches(m.title, m.tagline),
+              )
+              .map((m) => ({ m })),
             12,
-          ).map(({ m, kw }) => (
+          ).map(({ m }) => (
             <CommandItem
               key={m.id}
-              keywords={[kw]}
               onSelect={() => run({ kind: 'module', moduleId: m.id })}
             >
               <ModuleIcon name={m.icon} className="h-4 w-4 text-primary" />
@@ -76,17 +113,35 @@ export function SearchDialog({
           ))}
         </CommandGroup>
 
+        <CommandGroup heading="Главы">
+          {limit(
+            chapterItems.filter(({ ch, m }) => matches(m.title, ch.title, ch.summary)),
+            12,
+          ).map(({ ch, m }) => (
+            <CommandItem
+              key={ch.id}
+              onSelect={() =>
+                run({ kind: 'module', moduleId: m.id, chapterId: ch.id })
+              }
+            >
+              <ModuleIcon name={m.icon} className="h-3.5 w-3.5 text-muted-foreground" />
+              <span>{ch.title}</span>
+              <span className="ml-auto text-[10px] text-muted-foreground truncate max-w-[140px]">
+                {m.title}
+              </span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+
         {events.length > 0 && (
           <CommandGroup heading="События">
             {limit(
-              events.map((e) => ({
-                e,
-                kw: `${e.id} ${e.channel} ${e.name} ${e.meaning}`.toLowerCase(),
-              })),
-            ).map(({ e, kw }) => (
+              events
+                .filter((e) => matches(`${e.id} ${e.channel} ${e.name} ${e.meaning}`))
+                .map((e) => ({ e })),
+            ).map(({ e }) => (
               <CommandItem
                 key={`${e.channel}-${e.id}`}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'explorer', tab: 'events', focusEventId: e.id })}
               >
                 <span className="mono-code text-xs text-primary w-12">{e.id}</span>
@@ -100,14 +155,12 @@ export function SearchDialog({
         {apis.length > 0 && (
           <CommandGroup heading="WinAPI">
             {limit(
-              apis.map((a) => ({
-                a,
-                kw: `${a.name} ${a.dll} ${a.purpose}`.toLowerCase(),
-              })),
-            ).map(({ a, kw }) => (
+              apis
+                .filter((a) => matches(a.name, a.dll, a.purpose))
+                .map((a) => ({ a })),
+            ).map(({ a }) => (
               <CommandItem
                 key={a.name}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'explorer', tab: 'apis' })}
               >
                 <span className="mono-code text-xs text-primary">{a.name}</span>
@@ -119,14 +172,12 @@ export function SearchDialog({
         {structures.length > 0 && (
           <CommandGroup heading="Структуры">
             {limit(
-              structures.map((s) => ({
-                s,
-                kw: `${s.name} ${s.desc}`.toLowerCase(),
-              })),
-            ).map(({ s, kw }) => (
+              structures
+                .filter((s) => matches(s.name, s.desc))
+                .map((s) => ({ s })),
+            ).map(({ s }) => (
               <CommandItem
                 key={s.name}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'explorer', tab: 'structures' })}
               >
                 <span className="mono-code text-xs text-primary">{s.name}</span>
@@ -138,14 +189,12 @@ export function SearchDialog({
         {artifacts.length > 0 && (
           <CommandGroup heading="Артефакты">
             {limit(
-              artifacts.map((a) => ({
-                a,
-                kw: `${a.name} ${a.path} ${a.desc}`.toLowerCase(),
-              })),
-            ).map(({ a, kw }) => (
+              artifacts
+                .filter((a) => matches(a.name, a.path, a.desc))
+                .map((a) => ({ a })),
+            ).map(({ a }) => (
               <CommandItem
                 key={a.name}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'explorer', tab: 'artifacts' })}
               >
                 <span className="text-sm">{a.name}</span>
@@ -158,14 +207,12 @@ export function SearchDialog({
         {adtechniques.length > 0 && (
           <CommandGroup heading="AD-техники">
             {limit(
-              adtechniques.map((t) => ({
-                t,
-                kw: `${t.name} ${t.mitre} ${t.desc}`.toLowerCase(),
-              })),
-            ).map(({ t, kw }) => (
+              adtechniques
+                .filter((t) => matches(t.name, t.mitre, t.desc))
+                .map((t) => ({ t })),
+            ).map(({ t }) => (
               <CommandItem
                 key={t.name}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'explorer', tab: 'ad' })}
               >
                 <span className="text-sm">{t.name}</span>
@@ -180,14 +227,12 @@ export function SearchDialog({
         {tools.length > 0 && (
           <CommandGroup heading="Инструменты">
             {limit(
-              tools.map((t) => ({
-                t,
-                kw: `${t.name} ${t.desc} ${t.use}`.toLowerCase(),
-              })),
-            ).map(({ t, kw }) => (
+              tools
+                .filter((t) => matches(t.name, t.desc, t.use))
+                .map((t) => ({ t })),
+            ).map(({ t }) => (
               <CommandItem
                 key={t.name}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'explorer', tab: 'tools' })}
               >
                 <span className="text-sm">{t.name}</span>
@@ -199,14 +244,12 @@ export function SearchDialog({
         {glossary.length > 0 && (
           <CommandGroup heading="Глоссарий">
             {limit(
-              glossary.map((g) => ({
-                g,
-                kw: `${g.term} ${g.def}`.toLowerCase(),
-              })),
-            ).map(({ g, kw }) => (
+              glossary
+                .filter((g) => matches(g.term, g.def))
+                .map((g) => ({ g })),
+            ).map(({ g }) => (
               <CommandItem
                 key={g.term}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'explorer', tab: 'glossary' })}
               >
                 <span className="text-sm">{g.term}</span>
@@ -218,14 +261,12 @@ export function SearchDialog({
         {tasks.length > 0 && (
           <CommandGroup heading="Задания">
             {limit(
-              tasks.map((t) => ({
-                t,
-                kw: `${t.title} ${t.brief}`.toLowerCase(),
-              })),
-            ).map(({ t, kw }) => (
+              tasks
+                .filter((t) => matches(t.title, t.brief))
+                .map((t) => ({ t })),
+            ).map(({ t }) => (
               <CommandItem
                 key={t.id}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'training', tab: 'tasks' })}
               >
                 <span className="text-sm">{t.title}</span>
@@ -237,15 +278,12 @@ export function SearchDialog({
         {flashcards.length > 0 && (
           <CommandGroup heading="Флеш-карты">
             {limit(
-              flashcards.map((f, i) => ({
-                f,
-                kw: `${f.term} ${f.def}`.toLowerCase(),
-                i,
-              })),
-            ).map(({ f, kw, i }) => (
+              flashcards
+                .filter((f) => matches(f.term, f.def))
+                .map((f, i) => ({ f, i })),
+            ).map(({ f, i }) => (
               <CommandItem
                 key={`fc-${i}`}
-                keywords={[kw]}
                 onSelect={() => run({ kind: 'training', tab: 'flashcards' })}
               >
                 <span className="text-sm">{f.term}</span>

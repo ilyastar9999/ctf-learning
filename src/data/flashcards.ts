@@ -100,4 +100,13 @@ export const flashcards: Flashcard[] = [
   { term: 'Process Hacker', def: 'System Informer: менеджер процессов с вкладками Handles/Threads/Memory/Token. Быстрые детекты: хендл на LSASS, поток вне модулей, PAGE_EXECUTE без модуля.', group: 'телеметрия' },
   { term: 'NAME NOT FOUND', def: 'Фильтр ProcMon: несуществующие пути, которые программа проверяет. Показывает триггеры поведения: конфиг, маркер песочницы, лицензию.', group: 'телеметрия' },
   { term: 'Log-брейкпоинт', def: 'Брейкпоинт x64dbg без остановки: пишет шаблон в Log-вкладку (Format String: {utf16@rcx}). Датчик вызовов для длинных прогонов.', group: 're' },
+  // --- TSK и логи (m16/m17) ---
+  { term: 'fls', def: 'Утилита TSK: рекурсивный листинг ФС по метаданным (MFT), включая удалённые (*), переаллоцированные ((realloc)) и виртуальные файлы. Связка: fls → istat → icat.', group: 'форензика' },
+  { term: 'icat', def: 'Выгрузка содержимого файла по MFT-номеру, включая удалённые и виртуальные: icat img 0 > mft.bin — так достают $MFT для MFTECmd.', group: 'форензика' },
+  { term: 'mmls', def: 'Утилита TSK: таблица партиций (MBR/GPT) со стартовыми секторами. Её Start-сектор становится офсетом -o для всех утилит слоя ФС.', group: 'форензика' },
+  { term: 'Body file', def: 'Плоский формат таймлайна TSK: MD5|name|inode|mode|UID|GID|size|atime|mtime|ctime|crtime. Генерится fls -m, сортируется mactime в хронологию.', group: 'форензика' },
+  { term: 'SI/FN расхождение', def: 'Теймпстомпинг через WinAPI меняет $STANDARD_INFORMATION, но не $FILE_NAME. istat показывает оба набора — расхождение Created = доказательство подмены.', group: 'форензика' },
+  { term: 'ElfFile/ElfChnk', def: 'Магия формата EVTX: заголовок ElfFile\\0, чанки ElfChnk\\0 по 64 КБ, записи ElfRec\\0. Бинарный XML с шаблонами — поэтому grep бессилен.', group: 'телеметрия' },
+  { term: 'Карвинг evtx', def: 'Восстановление удалённых записей из свободного пространства чанков: EvtxECmd --recover-records, python-evtx. Помечаются RecoveredRecord=TRUE.', group: 'телеметрия' },
+  { term: 'Archive-*.evtx', def: 'Каскадные архивы канала: при переполнении Windows переименовывает старый файл и начинает новый. Триаж забирает основной + все архивы.', group: 'телеметрия' },
 ];

@@ -118,6 +118,13 @@ export const tools: ToolEntry[] = [
 
   // --- DFIR ---
   {
+    name: 'The Sleuth Kit',
+    category: 'DFIR',
+    desc: 'Набор CLI-утилит для разбора образов дисков без монтирования: mmls, fsstat, fls, istat, icat, blkls, tsk_recover, mactime.',
+    use: 'Листинг ФС с удалёнными файлами, выгрузка по MFT-номеру, таймлайн через body file — из скрипта, без GUI.',
+    license: 'free',
+  },
+  {
     name: 'KAPE',
     category: 'DFIR',
     desc: 'Kroll Artifact Parser and Extractor: таргет-сбор артефактов с диска или образа плюс модули парсинга.',
@@ -176,8 +183,8 @@ export const tools: ToolEntry[] = [
   {
     name: 'EvtxECmd (Eric Zimmerman tools)',
     category: 'DFIR',
-    desc: 'Парсер EVTX в плоский CSV/JSON с маппингом полей событий.',
-    use: 'Превратить журнал Windows в строки для Timeline Explorer.',
+    desc: 'Парсер EVTX в плоский CSV/JSON с маппингом полей и MITRE-тегами; карвинг удалённых записей (--recover-records).',
+    use: 'Массовый разбор всех журналов Windows (включая Archive-*) в CSV для Timeline Explorer.',
     license: 'free',
   },
   {

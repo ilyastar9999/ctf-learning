@@ -25,16 +25,16 @@ export const roadmap: RoadmapStage[] = [
   {
     id: 'stage-4',
     title: 'Стадия 4 — Телеметрия',
-    goal: 'Понять, как Windows пишет о себе: EventLog, ETW, PowerShell, Sysmon, Sigma.',
-    modules: ['m05', 'm06'],
-    outcome: 'Настраиваешь Sysmon и пишешь детект-правила на реальные техники.',
+    goal: 'Понять, как Windows пишет о себе: EventLog, ETW, PowerShell, Sysmon, Sigma — и разобрать evtx как данные: формат, каналы, карвинг, EvtxECmd.',
+    modules: ['m05', 'm06', 'm17'],
+    outcome: 'Настраиваешь Sysmon, пишешь детект-правила и разбираешь evtx от формата до находок — включая удалённые записи.',
   },
   {
     id: 'stage-5',
     title: 'Стадия 5 — Форензика',
-    goal: 'Артефакты файловой системы и реестра, память, триаж — и практикум инструментов: образы E01 и Autopsy, Volatility от дампа до IOC, KAPE и Velociraptor в реальном времени.',
-    modules: ['m07', 'm08', 'm11', 'm15'],
-    outcome: 'Проводишь полный DFIR-цикл: от съёма памяти и диска до отчёта с таймлайном и IOC.',
+    goal: 'Артефакты файловой системы и реестра, память, триаж — и практикум инструментов: образы E01 и Autopsy, Volatility от дампа до IOC, KAPE и Velociraptor в реальном времени, The Sleuth Kit в CLI: mmls → fls → istat → icat.',
+    modules: ['m07', 'm08', 'm11', 'm15', 'm16'],
+    outcome: 'Проводишь полный DFIR-цикл: от съёма памяти и диска до отчёта с таймлайном и IOC — и умеешь копать образ TSK-ом прямо из консоли.',
   },
   {
     id: 'stage-6',
