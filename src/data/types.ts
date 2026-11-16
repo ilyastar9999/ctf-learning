@@ -132,3 +132,39 @@ export interface GlossaryItem {
   def: string;
   group: string;
 }
+
+/** Правило Sigma: logsource — «продукт/канал», detection — суть условия выборки. */
+export interface SigmaRule {
+  id: string;
+  title: string;
+  category: string;
+  logsource: string;
+  mitre: string;
+  level: 'low' | 'medium' | 'high' | 'critical';
+  desc: string;
+  detection: string;
+  falsePos: string;
+}
+
+/** YARA-правило: strings/condition — каркас правила, notes — практика применения. */
+export interface YaraRule {
+  id: string;
+  name: string;
+  category: string;
+  reliability: 'эвристическая' | 'средняя' | 'высокая';
+  desc: string;
+  strings: string;
+  condition: string;
+  notes: string;
+}
+
+/** Команда живого ответа / триажа. */
+export interface CommandEntry {
+  id: string;
+  phase: string;
+  title: string;
+  shell: 'PowerShell' | 'CMD';
+  cmd: string;
+  desc: string;
+  tip?: string;
+}
