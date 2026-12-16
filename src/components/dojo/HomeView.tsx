@@ -75,18 +75,19 @@ export function HomeView({ onNavigate }: { onNavigate: (v: View) => void }) {
         />
         <div className="relative">
           <Badge variant="outline" className="mb-4 border-primary/50 text-primary">
-            додзё · 窓道 · путь окна
+            CTF Learning Club · учимся вместе
           </Badge>
           <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
-            Windows <span className="text-primary dojo-glow">Forensics</span> &amp;{' '}
-            <span className="text-primary dojo-glow">Reverse Engineering</span>
+            CTF <span className="text-primary dojo-glow">Learning</span>{' '}
+            <span className="text-primary dojo-glow">Club</span>
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted-foreground">
-            Большая интерактивная тренировочная база: WinAPI и NT-структуры ядра, каталог
-            журналов событий с детектом, PE-формат и реверс малвари, практикум x64dbg
-            с нуля, API Monitor и ProcMon в динамике, форензика артефактов и памяти,
-            полная война в Active Directory, Sysmon/ETW и сборка собственной
-            лаборатории. Теория, справочники, тесты и практические задания — в одном месте.
+            Четыре категории, один клуб: Windows и Active Directory (ядро, API, PE,
+            телеметрия, война домена, полигон), криптография (от XOR до RSA и сетей
+            Фестеля — каждая формула с выводом и исполняемым примером), реверс-инжиниринг
+            (статика, динамика, анти-отладка, инсталляторы и PyInstaller, JNI) и
+            форензика (артефакты ФС и реестра, память, MFT/USN, таймлайн, TSK).
+            Теория с примерами, тесты и практические задания — в одном месте.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button onClick={() => onNavigate({ kind: 'roadmap' })} className="gap-2">
