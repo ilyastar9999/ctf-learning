@@ -12,9 +12,9 @@ export const m06: Module = {
       title: 'Sysmon: что это и зачем',
       summary: 'Драйвер и служба, установка с конфигом, канал и карта событий ID 1-29.',
       blocks: [
-        { type: 'p', text: '**Sysmon** — бесплатный инструмент из Sysinternals:драйвер ядра плюс служба, которые пишут высокодетализированную телеметрию в канал `Microsoft-Windows-Sysmon/Operational`. Это самый важный бесплатный источник событий для detection engineeringв Windows.' },
+        { type: 'p', text: '**Sysmon** — бесплатный инструмент из Sysinternals:драйвер ядра плюс служба, которые пишут высокодетализированную телеметрию в канал `Microsoft-Windows-Sysmon/Operational`. Это самый важный бесплатный источник событий для detection engineering в Windows.' },
         { type: 'cards', items: [
-          { title: 'Драйвер', text: 'Телеметрия идёт из ядра через колбэки и минифильтры: события процессов, файлов и сети фиксируются до взаимодействия с диском и труднее для тампера, чем у user-modeагентов.' },
+          { title: 'Драйвер', text: 'Телеметрия идёт из ядра через колбэки и минифильтры: события процессов, файлов и сети фиксируются до взаимодействия с диском и труднее для тампера, чем у user-mode агентов.' },
           { title: 'Служба', text: '`Sysmon64.exe` работает как сервис, хранит конфигурацию и переживает перезагрузку; смена конфига фиксируется событием 16.' },
           { title: 'Канал', text: 'События падают в Microsoft-Windows-Sysmon/Operational;ротация по размеру — настраивайте лимиты и немедленную отправку в SIEM.' },
         ] },
@@ -54,7 +54,7 @@ export const m06: Module = {
           ['29', 'Обнаружен исполняемый файл по содержимому'],
           ['255', 'Ошибка Sysmon'],
         ] },
-        { type: 'p', text: 'Sysmonне заменяет EDR:он почти ничего не блокирует (блокируют только правила FileBlockingиз событий 27/28,появившиеся в версии 15.0),не видит память процессов так, как Threat-Intelligenceпровайдер, и не даёт ответа на HTTP-уровне. Но по глубине и полноте полей он вне конкуренции среди бесплатных источников.' },
+        { type: 'p', text: 'Sysmon не заменяет EDR:он почти ничего не блокирует (блокируют только правила FileBlocking из событий 27/28,появившиеся в версии 15.0),не видит память процессов так, как Threat-Intelligence провайдер, и не даёт ответа на HTTP-уровне. Но по глубине и полноте полей он вне конкуренции среди бесплатных источников.' },
         { type: 'callout', variant: 'info', title: 'Минимальный контур', text: 'Мониторьте события 4(остановка службы) и 16(смена конфига) как тампер-сигналы, и следите за пульсом канала на SIEM:пауза в потоке Sysmon— это тоже инцидент, даже без конкретного события.' },
       ],
     },
@@ -63,7 +63,7 @@ export const m06: Module = {
       title: 'Конфигурация: инженерия правил',
       summary: 'Schema, условия, exclude/include, baseline SwiftOnSecurity, imphash и захват DNS.',
       blocks: [
-        { type: 'p', text: 'Конфиг Sysmon— XMLс указанной **schema version**. Базовая логика: по умолчанию Sysmonпишет всё; `onmatch="exclude"` вычитает шум, `onmatch="include"` инвертирует модель — пишется только совпавшее. Правила применяются по порядку, первое совпавшее выигрывает, поэтому порядок RuleGroupкритичен.' },
+        { type: 'p', text: 'Конфиг Sysmon— XML с указанной **schema version**. Базовая логика: по умолчанию Sysmon пишет всё; `onmatch="exclude"` вычитает шум, `onmatch="include"` инвертирует модель — пишется только совпавшее. Правила применяются по порядку, первое совпавшее выигрывает, поэтому порядок RuleGroup критичен.' },
         { type: 'code', title: 'Каркас конфига с exclude-правилом', lang: 'xml', code: '<Sysmon schemaversion="4.90">\n  <HashAlgorithms>sha256,imphash</HashAlgorithms>\n  <EventFiltering>\n    <RuleGroup name="noise" groupRelation="or">\n      <ProcessCreate onmatch="exclude">\n        <Image condition="is">C:\\Windows\\System32\\conhost.exe</Image>\n        <ParentImage condition="begin with">C:\\Program Files\\Google\\Chrome\\</ParentImage>\n      </ProcessCreate>\n    </RuleGroup>\n  </EventFiltering>\n</Sysmon>' },
         { type: 'sub', text: 'Условия (conditions)' },
         { type: 'list', items: [
@@ -85,7 +85,7 @@ export const m06: Module = {
           'ProcessAccess (10) с фильтром на lsass.exe и внешние SourceImage',
           'WMI 19/20/21 — дешёвый и точный детект закрепления',
         ] },
-        { type: 'callout', variant: 'warn', title: 'Цена DNS-захвата', text: 'Полный захват DNS (22)на всех хостах удваивает объём телеметрии. Фильтруйте CDNи телеметрию через длинные списки `is not` и `begin with`, но никогда не отключайте DNSцеликом: t1071.004-каналы ловятся только здесь.' },
+        { type: 'callout', variant: 'warn', title: 'Цена DNS-захвата', text: 'Полный захват DNS (22) на всех хостах удваивает объём телеметрии. Фильтруйте CDN и телеметрию через длинные списки `is not` и `begin with`, но никогда не отключайте DNS целиком: t1071.004-каналы ловятся только здесь.' },
       ],
     },
     {
@@ -105,7 +105,7 @@ export const m06: Module = {
         ] },
         { type: 'code', title: 'Sigma: инъекция потока в LSASS (T1055, Sysmon 8)', lang: 'yaml', code: 'title: Process Injection via CreateRemoteThread to LSASS\nid: d7e42a9c-3b1f-4e58-9c2a-6f8d0b1e4a77\nstatus: stable\ndescription: Поток, созданный в LSASS посторонним процессом.\nlogsource:\n  product: windows\n  service: sysmon\ndetection:\n  selection:\n    EventID: 8\n    TargetImage|endswith: "\\lsass.exe"\n  filter_admin_tools:\n    SourceImage|startswith: "C:\\Program Files\\Windows Defender\\"  # пример калибровки\n  condition: selection and not filter_admin_tools\ntags:\n  - attack.t1055\nlevel: critical' },
         { type: 'code', title: 'Sigma: подозрительная задача планировщика (T1053.005, Security 4698)', lang: 'yaml', code: 'title: Suspicious Scheduled Task Creation\nid: 9a1c7f2e-5d4b-4c3a-8b6e-1f2d3e4c5a6b\nstatus: test\ndescription: Задача с powershell-действием и обфускацией.\nlogsource:\n  product: windows\n  service: security\ndetection:\n  selection:\n    EventID: 4698\n    Content|contains: "powershell"\n  flags:\n    Content|contains:\n      - "-enc"\n      - "FromBase64String"\n      - "-w hidden"\n  condition: selection and flags\ntags:\n  - attack.t1053.005\nlevel: high' },
-        { type: 'p', text: 'Поля в selectionповторяют имена полей источника: EventID, Image, CommandLine, TargetImage, Hashesдля Sysmon; EventID, TargetUserName, LogonTypeдля Security.Модификаторы `|contains`, `|endswith`, `|re`, `|base64` едины для всех бэкендов — логика правила не привязана к синтаксису хранилища.' },
+        { type: 'p', text: 'Поля в selection повторяют имена полей источника: EventID, Image, CommandLine, TargetImage, Hashes для Sysmon; EventID, TargetUserName, LogonType для Security.Модификаторы `|contains`, `|endswith`, `|re`, `|base64` едины для всех бэкендов — логика правила не привязана к синтаксису хранилища.' },
         { type: 'sub', text: 'sigma-cli' },
         { type: 'code', title: 'Валидация и конвертация правил', lang: 'cmd', code: 'pip install sigma-cli pySigma-backend-splunk pySigma-backend-lucene\nsigma check C:\\rules\\t1055_lsass.yml\nsigma convert -t splunk -p splunk C:\\rules\\t1055_lsass.yml\nsigma convert -t lucene -p lucene C:\\rules\\t1055_lsass.yml' },
         { type: 'list', items: [
@@ -113,7 +113,7 @@ export const m06: Module = {
           'Пайплайны бэкенда добавляют специфичные трансформации полей и индексов',
           'Правила храните в git-репозитории с ревью — детект это код',
         ] },
-        { type: 'callout', variant: 'tip', title: 'Калибровка обязательна', text: 'Каждое правило прогоняйте на эталонных логах (Atomic Red Team)и на живой неделе трафика, фиксируйте ложные срабатывания в falsepositives.Правило без калибровки — это шум, который SOCбыстро начнёт игнорировать.' },
+        { type: 'callout', variant: 'tip', title: 'Калибровка обязательна', text: 'Каждое правило прогоняйте на эталонных логах (Atomic Red Team) и на живой неделе трафика, фиксируйте ложные срабатывания в falsepositives.Правило без калибровки — это шум, который SOC быстро начнёт игнорировать.' },
         { type: 'p', text: 'Ведите реестр правил с тегами ATT&CK и считайте покрытие техник: у каждой T-техники из вашей модели угроз должно быть правило либо осознанное решение, что её закрывает другой контроль. Пустые ячейки матрицы — план работ.' },
       ],
     },
@@ -122,7 +122,7 @@ export const m06: Module = {
       title: 'Тюнинг и качество телеметрии',
       summary: 'Шум и baselining, покрытие ATT&CK, тесты Atomic Red Team и health-мониторинг.',
       blocks: [
-        { type: 'p', text: 'Detection engineering— цикл, а не проект: телеметрия → измерение шума → правила → тесты → метрики → снова телеметрия. Без измерений конфиг Sysmonза квартал превращается в свалку исключений.' },
+        { type: 'p', text: 'Detection engineering— цикл, а не проект: телеметрия → измерение шума → правила → тесты → метрики → снова телеметрия. Без измерений конфиг Sysmon за квартал превращается в свалку исключений.' },
         { type: 'sub', text: 'Шум и baselining' },
         { type: 'list', items: [
           'Считайте топ ID по объёму за неделю — куда уходит трафик SIEM',
@@ -146,7 +146,7 @@ export const m06: Module = {
           'Планируйте регулярные прогоны (раз в квартал) — среда и логи меняются',
         ] },
         { type: 'code', title: 'Тест техник через Atomic Red Team', lang: 'powershell', code: 'Install-Module -Name Invoke-AtomicRedTeam -Force\nInvoke-AtomicTest T1055 -CheckPrereqs\nInvoke-AtomicTest T1055\nInvoke-AtomicTest T1053.005' },
-        { type: 'callout', variant: 'danger', title: 'Health-мониторинг телеметрии', text: 'Заведите постоянные алерты на состояние источников: Sysmon 4и 16, System 6005/6006(служба журнала), 7034защитных служб, Defender 5001/5007.Падение потока событий с хоста — самостоятельный инцидент: атакующий не обязан очищать журнал, достаточно «заморозить» сбор.' },
+        { type: 'callout', variant: 'danger', title: 'Health-мониторинг телеметрии', text: 'Заведите постоянные алерты на состояние источников: Sysmon 4 и 16, System 6005/6006(служба журнала), 7034 защитных служб, Defender 5001/5007.Падение потока событий с хоста — самостоятельный инцидент: атакующий не обязан очищать журнал, достаточно «заморозить» сбор.' },
         { type: 'p', text: 'Метрики зрелости, которые стоит считать ежемесячно: доля хостов с включённой командной строкой 4688,доля хостов с актуальным Sysmon,время доставки событий в SIEM,доля правил с новыми ложными срабатываниями. Тюнинг без метрик — это мнения, а не инженерия.' },
       ],
     },
@@ -157,7 +157,7 @@ export const m06: Module = {
       blocks: [
         { type: 'p', text: 'Соберём рабочий конфиг по шагам для восьми самых ценных ID: 1, 3, 7, 8, 10, 11, 13, 15.Правило подхода: на каждый ID— сознательное решение «что ловим, что вычитаем, чем оплатим шумом», а не включение всего. Готовый конфиг прогоняется на тестовом хосте до раскатки (в ch4— как измерять шум).' },
         { type: 'sub', text: 'ID 1: ProcessCreate— фундамент' },
-        { type: 'p', text: 'Срабатывает на КАЖДОМ создании процесса. Главные поля: CommandLine(требует включённой командной строки 4688— иначе Sysmonвсё равно покажет свою), ParentImage,хэши (SHA256 + imphashпри HashAlgorithms), User, Signature.Это самый объёмный источник: вычитывайте только кристально чистый шум с известными аргументами, никогда — целые категории процессов.' },
+        { type: 'p', text: 'Срабатывает на КАЖДОМ создании процесса. Главные поля: CommandLine(требует включённой командной строки 4688— иначе Sysmon всё равно покажет свою), ParentImage,хэши (SHA256 + imphash при HashAlgorithms), User, Signature.Это самый объёмный источник: вычитывайте только кристально чистый шум с известными аргументами, никогда — целые категории процессов.' },
         { type: 'code', title: 'ID 1: вычитание чистого шума (модель exclude)', lang: 'xml', code: `<RuleGroup name="proc-noise" groupRelation="or">
   <ProcessCreate onmatch="exclude">
     <Image condition="is">C:\\\\Windows\\\\System32\\\\conhost.exe</Image>

@@ -14,7 +14,7 @@ export const m01: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'Процессор x64предоставляет два режима исполнения: привилегированный ring 0 (kernel mode)и пользовательский ring 3 (user mode).Код ядра исполняет любые инструкции и видит любую память, код приложения ограничен правами записей таблиц страниц (page table entries, PTE)и набором инструкций. Граница пересекается только через предопределённые точки входа: инструкцию `syscall`, прерывания и исключения. Следствие для аналитика: телеметрия уровня ядра (ETW,minifilter-драйверы, kernel callbacks)фундаментально сложнее подделать, чем любые user-modeданные.',
+          text: 'Процессор x64 предоставляет два режима исполнения: привилегированный ring 0 (kernel mode) и пользовательский ring 3 (user mode).Код ядра исполняет любые инструкции и видит любую память, код приложения ограничен правами записей таблиц страниц (page table entries, PTE) и набором инструкций. Граница пересекается только через предопределённые точки входа: инструкцию `syscall`, прерывания и исключения. Следствие для аналитика: телеметрия уровня ядра (ETW,minifilter-драйверы, kernel callbacks) фундаментально сложнее подделать, чем любые user-mode данные.',
         },
         { type: 'sub', text: 'Компоненты ядра' },
         {
@@ -35,12 +35,12 @@ export const m01: Module = {
         },
         {
           type: 'p',
-          text: 'Подсистема GUIживёт в ядре набором win32k:`win32kbase.sys` содержит общий код, `win32kfull.sys` — реализацию win32k-сисколлов, `win32k.sys` — тонкий композитор, собирающий их в сессию. Вызовы идут из user modeчерез `win32u.dll` (до Windows 10— напрямую из user32.dll)в отдельное пространство системных номеров, отличное от ntoskrnl.exe.Исторически win32k— крупнейшая атакуемая поверхность ядра: уязвимости LPEв win32k(например, CVE-2021-1732)регулярно применяются в реальных атаках.',
+          text: 'Подсистема GUI живёт в ядре набором win32k:`win32kbase.sys` содержит общий код, `win32kfull.sys` — реализацию win32k-сисколлов, `win32k.sys` — тонкий композитор, собирающий их в сессию. Вызовы идут из user mode через `win32u.dll` ( до Windows 10— напрямую из user32.dll) в отдельное пространство системных номеров, отличное от ntoskrnl.exe.Исторически win32k— крупнейшая атакуемая поверхность ядра: уязвимости LPE в win32k( например, CVE-2021-1732) регулярно применяются в реальных атаках.',
         },
         { type: 'sub', text: 'Подсистемы и ntdll.dll' },
         {
           type: 'p',
-          text: 'Подсистема определяет модель исполнения процесса: подавляющее большинство процессов относится к Windows-подсистеме (IMAGE_SUBSYSTEM_WINDOWS_GUIили WINDOWS_CUI),обслуживаемой `csrss.exe` и win32k;подсистемы OS/2и POSIXудалены, а WSLработает через Pico-провайдеры (`lxcore.sys`, `lxss.sys`). Поле подсистемы хранится в PEB (ImageSubsystem).`ntdll.dll` — единственная гарантированно загруженная DLLкаждого процесса: она экспортирует стабы Nt*/Zw*,рантайм Rtl*,реализует загрузчик (Ldr*)и связь с csrss.exeчерез ALPC.Хуки EDRставятся именно на стабы ntdll— и именно оттуда уходят прямые syscall(модуль m02,глава 3).',
+          text: 'Подсистема определяет модель исполнения процесса: подавляющее большинство процессов относится к Windows-подсистеме (IMAGE_SUBSYSTEM_WINDOWS_GUI или WINDOWS_CUI),обслуживаемой `csrss.exe` и win32k;подсистемы OS/2 и POSIX удалены, а WSL работает через Pico-провайдеры (`lxcore.sys`, `lxss.sys`). Поле подсистемы хранится в PEB (ImageSubsystem).`ntdll.dll` — единственная гарантированно загруженная DLL каждого процесса: она экспортирует стабы Nt*/Zw*,рантайм Rtl*,реализует загрузчик (Ldr*) и связь с csrss.exe через ALPC.Хуки EDR ставятся именно на стабы ntdll— и именно оттуда уходят прямые syscall( модуль m02,глава 3).',
         },
         {
           type: 'list',
@@ -54,20 +54,20 @@ export const m01: Module = {
         },
         {
           type: 'p',
-          text: 'Ключевые защиты современных сборок: PPL (Protected Process Light)маркирует процесс в EPROCESS (SignatureLevel, SectionSignatureLevel, Protection)и урезает права при OpenProcess— так защищены lsass.exeи антивирусы. Windows 10добавила VBS (Virtualization-Based Security): HVCI (Hypervisor-enforced Code Integrity)контролирует целостность кода ядра, Credential Guardвыносит секреты в Secure Kernel. Windows 11включает HVCIпо умолчанию на новом оборудовании и защищает LSA (RunAsPPL),а на ARM64добавляет эмуляцию x86/x64. PatchGuard (Kernel Patch Protection)на x64блокирует модификацию критических структур ядра — DKOMиз ring 3без уязвимого драйвера больше не вариант.',
+          text: 'Ключевые защиты современных сборок: PPL (Protected Process Light) маркирует процесс в EPROCESS (SignatureLevel, SectionSignatureLevel, Protection) и урезает права при OpenProcess— так защищены lsass.exe и антивирусы. Windows 10 добавила VBS (Virtualization-Based Security): HVCI (Hypervisor-enforced Code Integrity) контролирует целостность кода ядра, Credential Guard выносит секреты в Secure Kernel. Windows 11 включает HVCI по умолчанию на новом оборудовании и защищает LSA (RunAsPPL),а на ARM64 добавляет эмуляцию x86/x64. PatchGuard (Kernel Patch Protection) на x64 блокирует модификацию критических структур ядра — DKOM из ring 3 без уязвимого драйвера больше не вариант.',
         },
         {
           type: 'callout',
           variant: 'info',
           title: 'Почему память ядра недоступна из user mode',
-          text: 'Недоступность аппаратна, а не «программная»: биты U/Sв PTEпомечают верхнюю половину адресного пространства как supervisor-only,а SMEP/SMAPзапрещают ядру исполнять и читать user-страницы. Извлечь EPROCESSи KTHREADможно тремя путями: отладчиком ядра (KDNET),полным дампом памяти (kernel-драйвер) или уязвимостью/драйвером в ring 0.Поэтому Volatilityтребует полный дамп памяти, а не дамп процесса.',
+          text: 'Недоступность аппаратна, а не «программная»: биты U/S в PTE помечают верхнюю половину адресного пространства как supervisor-only,а SMEP/SMAP запрещают ядру исполнять и читать user-страницы. Извлечь EPROCESS и KTHREAD можно тремя путями: отладчиком ядра (KDNET),полным дампом памяти (kernel-драйвер) или уязвимостью/драйвером в ring 0.Поэтому Volatility требует полный дамп памяти, а не дамп процесса.',
         },
         {
           type: 'cards',
           items: [
             { title: 'ntoskrnl.exe', text: 'Ядро: Executive + Kernel.Смещения структур зависят от сборки — нужны PDB-символы (Volatility 3).' },
-            { title: 'ntdll.dll', text: 'Шлюз syscallи рантайм user mode.Здесь стоят хуки EDR;обход — прямые syscall.' },
-            { title: 'win32kbase.sys', text: 'GUIв ядре. Отдельное пространство syscallчерез win32u.dll— частый вектор LPE.' },
+            { title: 'ntdll.dll', text: 'Шлюз syscall и рантайм user mode.Здесь стоят хуки EDR;обход — прямые syscall.' },
+            { title: 'win32kbase.sys', text: 'GUI в ядре. Отдельное пространство syscall через win32u.dll— частый вектор LPE.' },
             { title: 'PPL / HVCI', text: 'Защиты ядра: урезание доступа к защищённым процессам и контроль целостности кода.' },
           ],
         },
@@ -80,12 +80,12 @@ export const m01: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'Процесс в Windows— не «программа», а контейнер ресурсов: объект ядра EPROCESS,приватное адресное пространство, хэндл-таблица, токен и минимум один поток. Поток — исполняемая единица: ETHREAD/KTHREADсо своим стеком, контекстом и TEB;планировщик работает исключительно с потоками. Оба объекта создаются диспетчером объектов (object manager)и доступны через хэндлы: владелец хэндла и granted access— источник событий Sysmon EID 10 (ProcessAccess).',
+          text: 'Процесс в Windows— не «программа», а контейнер ресурсов: объект ядра EPROCESS,приватное адресное пространство, хэндл-таблица, токен и минимум один поток. Поток — исполняемая единица: ETHREAD/KTHREAD со своим стеком, контекстом и TEB;планировщик работает исключительно с потоками. Оба объекта создаются диспетчером объектов (object manager) и доступны через хэндлы: владелец хэндла и granted access— источник событий Sysmon EID 10 (ProcessAccess).',
         },
         { type: 'sub', text: 'Цепочка запуска процесса' },
         {
           type: 'p',
-          text: 'Полный путь запуска из user mode:`CreateProcessW` (kernel32.dll)→ `CreateProcessInternalW` (kernelbase.dll)→ `NtCreateUserProcess` (ntdll.dll)→ syscall→ `nt!NtCreateUserProcess` (ntoskrnl.exe).Ядро создаёт объекты, а инициализацию user modeвыполняет уже сам новый процесс через initial APC.Последовательность ниже — канонический порядок, с которым удобно сверять телеметрию.',
+          text: 'Полный путь запуска из user mode:`CreateProcessW` (kernel32.dll)→ `CreateProcessInternalW` (kernelbase.dll)→ `NtCreateUserProcess` (ntdll.dll)→ syscall→ `nt!NtCreateUserProcess` (ntoskrnl.exe).Ядро создаёт объекты, а инициализацию user mode выполняет уже сам новый процесс через initial APC.Последовательность ниже — канонический порядок, с которым удобно сверять телеметрию.',
         },
         {
           type: 'list',
@@ -119,29 +119,29 @@ export const m01: Module = {
         },
         {
           type: 'p',
-          text: 'Поток создаётся тем же механизмом: `nt!PspCreateThread` строит ETHREADи KTHREAD,выделяет стек ядра и user-стек, инициализирует TEBи начальный CONTEXT.Состояния потока (Ready, Running, Waiting, Suspended)читаются из KTHREAD.ThreadStateи WaitReason— это видно в дампе памяти и в live-инструментах (Process Explorer). Win32StartAddress(адрес, с которого поток начинается с точки зрения Win32)отличается от StartAddress (RtlUserThreadStart):по несоответствию Win32StartAddressдиапазону образа ищут инжектированные потоки.',
+          text: 'Поток создаётся тем же механизмом: `nt!PspCreateThread` строит ETHREAD и KTHREAD,выделяет стек ядра и user-стек, инициализирует TEB и начальный CONTEXT.Состояния потока (Ready, Running, Waiting, Suspended) читаются из KTHREAD.ThreadState и WaitReason— это видно в дампе памяти и в live-инструментах (Process Explorer). Win32StartAddress( адрес, с которого поток начинается с точки зрения Win32) отличается от StartAddress (RtlUserThreadStart):по несоответствию Win32StartAddress диапазону образа ищут инжектированные потоки.',
         },
         {
           type: 'p',
-          text: 'Завершение: `NtTerminateProcess` обходит потоки, выставляет ExitStatusи ExitTime,после чего объект может остаться в памяти, пока хэндлы держат ссылки. Типичный «зомби»: ExitTimeненулевой при ActiveThreads == 0,но объект ещё в ActiveProcessLinks.В дампах такие объекты находит psscan,тогда как pslistих уже не показывает — стандартный источник расхождений в отчётах.',
+          text: 'Завершение: `NtTerminateProcess` обходит потоки, выставляет ExitStatus и ExitTime,после чего объект может остаться в памяти, пока хэндлы держат ссылки. Типичный «зомби»: ExitTime ненулевой при ActiveThreads == 0,но объект ещё в ActiveProcessLinks.В дампах такие объекты находит psscan,тогда как pslist их уже не показывает — стандартный источник расхождений в отчётах.',
         },
         {
           type: 'p',
-          text: 'Job object (EPROCESS.Job)группирует процессы: лимиты памяти/CPU/IO, ограничение числа процессов (JOB_OBJECT_LIMIT_ACTIVE_PROCESS), mandatory integrity level,а также Silo (server silo— контейнеры Windows).Аналитически jobважен: процесс может быть ограничен родительским job(например, sandbox-процессы Chromium),и попытки инъекции из такого процесса закончатся отказом — учитывайте при моделировании.',
+          text: 'Job object (EPROCESS.Job) группирует процессы: лимиты памяти/CPU/IO, ограничение числа процессов (JOB_OBJECT_LIMIT_ACTIVE_PROCESS), mandatory integrity level,а также Silo (server silo— контейнеры Windows).Аналитически job важен: процесс может быть ограничен родительским job(например, sandbox-процессы Chromium),и попытки инъекции из такого процесса закончатся отказом — учитывайте при моделировании.',
         },
         {
           type: 'callout',
           variant: 'info',
           title: 'Телеметрия создания процесса собирается в ядре',
-          text: 'Callbacks PsSetCreateProcessNotifyRoutineвызываются до старта первого потока: Sysmon EID 1фиксирует командную строку до того, как вредонос успеет переписать PEB->ProcessParameters. Тот же callback— источник Security 4688и ETW-провайдера Microsoft-Windows-Kernel-Process.',
+          text: 'Callbacks PsSetCreateProcessNotifyRoutine вызываются до старта первого потока: Sysmon EID 1 фиксирует командную строку до того, как вредонос успеет переписать PEB->ProcessParameters. Тот же callback— источник Security 4688 и ETW-провайдера Microsoft-Windows-Kernel-Process.',
         },
         {
           type: 'cards',
           items: [
             { title: 'EPROCESS', text: 'Объект ядра процесса: PID,списки, токен, VAD.База Volatility-плагинов pslist/psscan.' },
-            { title: 'PEB', text: 'User-modeкопия данных процесса: образ, параметры, загрузчик. Читается самим процессом и его инжектами.' },
+            { title: 'PEB', text: 'User-mode копия данных процесса: образ, параметры, загрузчик. Читается самим процессом и его инжектами.' },
             { title: 'ETHREAD', text: 'Объект ядра потока: CID,стартовые адреса, стек. Несоответствие Win32StartAddress— маркер инъекции.' },
-            { title: 'Job object', text: 'Группа процессов с лимитами. Учитывайте ограничения jobпри моделировании инъекций.' },
+            { title: 'Job object', text: 'Группа процессов с лимитами. Учитывайте ограничения job при моделировании инъекций.' },
           ],
         },
       ],
@@ -153,12 +153,12 @@ export const m01: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'EPROCESS— непрозрачный (opaque)объект ядра размером в несколько килобайт, включающий вложенный KPROCESS.Смещения полей меняются между сборками: Volatility 3восстанавливает их из PDB-символов (GUID ntoskrnl.exeизвлекается из дампа), ручные скрипты — по сигнатурам. Ниже — поля, которые чаще всего решают исход расследования.',
+          text: 'EPROCESS— непрозрачный (opaque) объект ядра размером в несколько килобайт, включающий вложенный KPROCESS.Смещения полей меняются между сборками: Volatility 3 восстанавливает их из PDB-символов (GUID ntoskrnl.exe извлекается из дампа), ручные скрипты — по сигнатурам. Ниже — поля, которые чаще всего решают исход расследования.',
         },
         { type: 'sub', text: 'Идентификация и связи' },
         {
           type: 'p',
-          text: 'UniqueProcessId (PID)уникален среди живых процессов; ImageFileName— имя образа без пути, обрезанное до 15байт (массив `ImageFileName[15]`). InheritedFromUniqueProcessIdхранит PIDродителя: спуфинг PPIDчерез `PROC_THREAD_ATTRIBUTE_PARENT_PROCESS` делает «виновной» подставную цепочку, поэтому родителя сверяют по CreateTimeи по kernel-данным. CreateTime/ExitTime— 64-битные значения FILETIME(отсчёт с 1601года); ненулевой ExitTimeу объекта в списке — признак зомби.',
+          text: 'UniqueProcessId (PID) уникален среди живых процессов; ImageFileName— имя образа без пути, обрезанное до 15 байт ( массив `ImageFileName[15]`). InheritedFromUniqueProcessId хранит PID родителя: спуфинг PPID через `PROC_THREAD_ATTRIBUTE_PARENT_PROCESS` делает «виновной» подставную цепочку, поэтому родителя сверяют по CreateTime и по kernel-данным. CreateTime/ExitTime— 64-битные значения FILETIME( отсчёт с 1601 года); ненулевой ExitTime у объекта в списке — признак зомби.',
         },
         {
           type: 'table',
@@ -182,12 +182,12 @@ export const m01: Module = {
         },
         {
           type: 'p',
-          text: 'ActiveProcessLinks— двусвязный список `LIST_ENTRY` всех процессов системы; pslistидёт от PsInitialSystemProcessпо нему. DKOM-скрытие (Direct Kernel Object Manipulation)— это unlink:выведение своего EPROCESSиз списка. Нескрытый в `PspCidTable` объект всё равно находится: Volatility psscanищет EPROCESSпо пул-тегу `Proc`, а psxviewсверяет pslist, psscan, thrdproc, pspcidи csrss— расхождения почти всегда означают скрытие.',
+          text: 'ActiveProcessLinks— двусвязный список `LIST_ENTRY` всех процессов системы; pslist идёт от PsInitialSystemProcess по нему. DKOM-скрытие (Direct Kernel Object Manipulation)— это unlink:выведение своего EPROCESS из списка. Нескрытый в `PspCidTable` объект всё равно находится: Volatility psscan ищет EPROCESS по пул-тегу `Proc`, а psxview сверяет pslist, psscan, thrdproc, pspcid и csrss— расхождения почти всегда означают скрытие.',
         },
         { type: 'sub', text: 'Токен и подписи' },
         {
           type: 'p',
-          text: 'Token— `EX_FAST_REF` на объект TOKEN(низкие биты — счётчик ссылок): украденный или подменённый токен виден сравнением с родительским процессом. SignatureLevel/SectionSignatureLevelзадают требования подписи образа и секций — здесь закодирована PPL-защита (например, lsass.exeс Protection = PsProtectedSignerWinTcb). DebugPort— указатель на DEBUG_OBJECTподключённого отладчика; его обнуление из ядра — приём анти-attach, ломающий открытую сессию отладки.',
+          text: 'Token— `EX_FAST_REF` на объект TOKEN( низкие биты — счётчик ссылок): украденный или подменённый токен виден сравнением с родительским процессом. SignatureLevel/SectionSignatureLevel задают требования подписи образа и секций — здесь закодирована PPL-защита ( например, lsass.exe с Protection = PsProtectedSignerWinTcb). DebugPort— указатель на DEBUG_OBJECT подключённого отладчика; его обнуление из ядра — приём анти-attach, ломающий открытую сессию отладки.',
         },
         {
           type: 'list',
@@ -203,7 +203,7 @@ export const m01: Module = {
           type: 'callout',
           variant: 'warn',
           title: 'ImageFileName обрезается до 15 байт',
-          text: 'Поле хранит максимум 15символов без пути: `svchost.exe` помещается, длинные имена обрезаются. Полный путь и командную строку берите из Sysmon EID 1 / 4688на живой системе, а в дампе — из VAD mapped imageи LDR_DATA_TABLE_ENTRY.Подмена ImageFileName(копирование имени `svchost.exe`) тривиальна — поле подходит для пивотировки, но не для атрибуции.',
+          text: 'Поле хранит максимум 15 символов без пути: `svchost.exe` помещается, длинные имена обрезаются. Полный путь и командную строку берите из Sysmon EID 1 / 4688 на живой системе, а в дампе — из VAD mapped image и LDR_DATA_TABLE_ENTRY.Подмена ImageFileName(копирование имени `svchost.exe`) тривиальна — поле подходит для пивотировки, но не для атрибуции.',
         },
         {
           type: 'code',
@@ -220,16 +220,16 @@ export const m01: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'PEB (Process Environment Block)— структура user mode,читаемая самим процессом без syscall:база образа, загрузчик, параметры запуска, отладочные флаги. Она же — главный ориентир для инжектов: шеллкод находит kernel32.dllчерез PEB->Ldr, не обращаясь к API. TEB (Thread Environment Block)— парная структура потока: на x64 TEBдоступен через `gs:[0x30]`, а PEB— через `gs:[0x60]`; на x86— `fs:[0x18]` и `fs:[0x30]`.',
+          text: 'PEB (Process Environment Block)— структура user mode,читаемая самим процессом без syscall:база образа, загрузчик, параметры запуска, отладочные флаги. Она же — главный ориентир для инжектов: шеллкод находит kernel32.dll через PEB->Ldr, не обращаясь к API. TEB (Thread Environment Block)— парная структура потока: на x64 TEB доступен через `gs:[0x30]`, а PEB— через `gs:[0x60]`; на x86— `fs:[0x18]` и `fs:[0x30]`.',
         },
-        { type: 'sub', text: 'PEB_LDR_DATAи ProcessParameters' },
+        { type: 'sub', text: 'PEB_LDR_DATA и ProcessParameters' },
         {
           type: 'p',
-          text: 'PEB->Ldr указывает на PEB_LDR_DATAс тремя циклическими списками модулей: `InLoadOrderModuleList`, `InMemoryOrderModuleList`, `InInitializationOrderModuleList`; элементы — LDR_DATA_TABLE_ENTRYс DllBase, SizeOfImage, FullDllName/BaseDllName.Классика шеллкода: идти по InMemoryOrderLinks,сравнивая BaseDllNameс хэшем — так находят kernel32.dllбез единого вызова API. DKOMв этих списках прячет DLLот Process Explorer;в дампе памяти скрытие ловит Volatility ldrmodules,сверяющий списки PEBс VAD.',
+          text: 'PEB->Ldr указывает на PEB_LDR_DATA с тремя циклическими списками модулей: `InLoadOrderModuleList`, `InMemoryOrderModuleList`, `InInitializationOrderModuleList`; элементы — LDR_DATA_TABLE_ENTRY с DllBase, SizeOfImage, FullDllName/BaseDllName.Классика шеллкода: идти по InMemoryOrderLinks,сравнивая BaseDllName с хэшем — так находят kernel32.dll без единого вызова API. DKOM в этих списках прячет DLL от Process Explorer;в дампе памяти скрытие ловит Volatility ldrmodules,сверяющий списки PEB с VAD.',
         },
         {
           type: 'p',
-          text: 'PEB->ProcessParameters — RTL_USER_PROCESS_PARAMETERS: ImagePathName, CommandLine, CurrentDirectory, Environment,хэндлы стандартных потоков. Часть инструментов читает командную строку именно повторным чтением PEB— этим пользуется подмена: зловред после запуска переписывает `UNICODE_STRING.CommandLine` на безобидную строку, и последующие user-modeчтения показывают подмену, тогда как kernel-телеметрия (Sysmon EID 1)сохранила оригинал. Разбор инцидента всегда сверяет обе версии данных.',
+          text: 'PEB->ProcessParameters — RTL_USER_PROCESS_PARAMETERS: ImagePathName, CommandLine, CurrentDirectory, Environment,хэндлы стандартных потоков. Часть инструментов читает командную строку именно повторным чтением PEB— этим пользуется подмена: зловред после запуска переписывает `UNICODE_STRING.CommandLine` на безобидную строку, и последующие user-mode чтения показывают подмену, тогда как kernel-телеметрия (Sysmon EID 1) сохранила оригинал. Разбор инцидента всегда сверяет обе версии данных.',
         },
         {
           type: 'table',
@@ -249,12 +249,12 @@ export const m01: Module = {
         },
         {
           type: 'p',
-          text: 'TEB: NtTibсодержит StackBase, StackLimit, ExceptionList(цепочка SEHна x86)и Self(самоадресация). ClientId— CLIENT_IDпотока; LastStatusValue— последний NTSTATUS(быстрая проверка результата без GetLastError); TlsSlots (64слота) и TlsExpansionSlots— TLS-хранилище. LastErrorValueдублирует Win32-ошибку для совместимости с 32-битным миром.',
+          text: 'TEB: NtTib содержит StackBase, StackLimit, ExceptionList( цепочка SEH на x86) и Self( самоадресация). ClientId— CLIENT_ID потока; LastStatusValue— последний NTSTATUS( быстрая проверка результата без GetLastError); TlsSlots (64 слота) и TlsExpansionSlots— TLS-хранилище. LastErrorValue дублирует Win32-ошибку для совместимости с 32-битным миром.',
         },
         { type: 'sub', text: 'KUSER_SHARED_DATA' },
         {
           type: 'p',
-          text: 'KUSER_SHARED_DATA— единственная страница, разделяемая ядром и каждым процессом в read-onlyрежиме: user-modeкопия по адресу `0x7FFE0000`, зеркальная копия ядра — `0xFFFFF78000000000`. Внутри — SystemTime/InterruptTime/TickCount(замеры времени без syscall),`NtSystemRoot` (обычно `C:\\WINDOWS`), ActiveProcessorCount, NtProductType, KdDebuggerEnabled.Зловреды читают её напрямую: узнать корень Windows,посчитать процессоры (детект песочницы с одним CPU)и замерить время между шагами — всё без единого вызова API.',
+          text: 'KUSER_SHARED_DATA— единственная страница, разделяемая ядром и каждым процессом в read-only режиме: user-mode копия по адресу `0x7FFE0000`, зеркальная копия ядра — `0xFFFFF78000000000`. Внутри — SystemTime/InterruptTime/TickCount(замеры времени без syscall),`NtSystemRoot` (обычно `C:\\WINDOWS`), ActiveProcessorCount, NtProductType, KdDebuggerEnabled.Зловреды читают её напрямую: узнать корень Windows,посчитать процессоры (детект песочницы с одним CPU) и замерить время между шагами — всё без единого вызова API.',
         },
         {
           type: 'list',
@@ -276,7 +276,7 @@ export const m01: Module = {
           type: 'callout',
           variant: 'warn',
           title: 'Абьюз PEB: патч BeingDebugged и подмена ProcessParameters',
-          text: 'Самая дешёвая антианалитика — обнулить BeingDebuggedи NtGlobalFlagили переписать ProcessParameters.CommandLine.Отладчик видит изменения памяти, а ядерная телеметрия — нет: Sysmon EID 1пишет командную строку из kernel, ETW-TIдобавляет call stack.Противоречия PEBпротив kernel-данных доводите до версии инцидента, а не до «ошибки лога».',
+          text: 'Самая дешёвая антианалитика — обнулить BeingDebugged и NtGlobalFlag или переписать ProcessParameters.CommandLine.Отладчик видит изменения памяти, а ядерная телеметрия — нет: Sysmon EID 1 пишет командную строку из kernel, ETW-TI добавляет call stack.Противоречия PEB против kernel-данных доводите до версии инцидента, а не до «ошибки лога».',
         },
       ],
     },
@@ -287,16 +287,16 @@ export const m01: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'На x64адресное пространство делится пополам: user mode— `0x0000000000000000`–`0x00007FFFFFFFFFFF`, kernel mode— от `0xFFFF800000000000`. Выделения ниже `0x10000` запрещены (защита от NULL-разыменования), верхние страницы user-диапазона выше `0x00007FFFFFFEFFFF` тоже недоступны. Каждый процесс получает собственные таблицы страниц, а ядро отображается во все процессы одинаково в верхней половине — поэтому дамп процесса без kernel-части всегда неполон.',
+          text: 'На x64 адресное пространство делится пополам: user mode— `0x0000000000000000`–`0x00007FFFFFFFFFFF`, kernel mode— от `0xFFFF800000000000`. Выделения ниже `0x10000` запрещены (защита от NULL-разыменования), верхние страницы user-диапазона выше `0x00007FFFFFFEFFFF` тоже недоступны. Каждый процесс получает собственные таблицы страниц, а ядро отображается во все процессы одинаково в верхней половине — поэтому дамп процесса без kernel-части всегда неполон.',
         },
         {
           type: 'p',
-          text: 'Память выдаётся в два шага: reserveрезервирует регион адресов, commitгарантирует backing(физическую страницу или pagefile);оба шага можно сделать одним вызовом (`MEM_RESERVE |MEM_COMMIT`). Working set— резидентные страницы процесса; выгруженные живут в pagefileили были demand-zero.Для анализа критично происхождение backing: file-backed(файл на диске) против private(pagefile/память) — это основа различения легитимного кода и инжекта.',
+          text: 'Память выдаётся в два шага: reserve резервирует регион адресов, commit гарантирует backing(физическую страницу или pagefile);оба шага можно сделать одним вызовом (`MEM_RESERVE |MEM_COMMIT`). Working set— резидентные страницы процесса; выгруженные живут в pagefile или были demand-zero.Для анализа критично происхождение backing: file-backed(файл на диске) против private(pagefile/память) — это основа различения легитимного кода и инжекта.',
         },
         { type: 'sub', text: 'Трансляция адресов' },
         {
           type: 'p',
-          text: 'x64использует четырёхуровневую трансляцию: PML4→ PML3→ PML2→ PTE;корень в CR3(`DirectoryTableBase` в KPROCESS).Флаги PTEрешают безопасность: Present, Writable, User/Supervisorи NX (XD)— отсутствие права исполнения и есть DEP. KVA Shadow(митигация Meltdown)дублирует таблицы страниц: в user-режиме записи ядра выведены — учитывайте при разборе CR3в дампах Windows 10+.',
+          text: 'x64 использует четырёхуровневую трансляцию: PML4→ PML3→ PML2→ PTE;корень в CR3(`DirectoryTableBase` в KPROCESS).Флаги PTE решают безопасность: Present, Writable, User/Supervisor и NX (XD)— отсутствие права исполнения и есть DEP. KVA Shadow( митигация Meltdown) дублирует таблицы страниц: в user-режиме записи ядра выведены — учитывайте при разборе CR3 в дампах Windows 10+.',
         },
         {
           type: 'list',
@@ -311,7 +311,7 @@ export const m01: Module = {
         { type: 'sub', text: 'Дерево VAD' },
         {
           type: 'p',
-          text: 'Менеджер памяти ведёт на процесс дерево VAD (Virtual Address Descriptors):корень — EPROCESS.VadRoot(`RTL_AVL_TREE` в Windows 10+),узлы — MMVAD/MMVAD_SHORTс диапазонами StartingVpn/EndingVpnи флагами `u.VadFlags` (PrivateMemory, ProtectionMask, NoChange).Volatility-плагины vadinfo/vaddump/vadyarascanчитают именно это дерево. Ключевое различение: mapped image(бэкенд — файл образа) против private executable memory(бэкенда нет) — второе почти всегда результат инъекции или шеллкода.',
+          text: 'Менеджер памяти ведёт на процесс дерево VAD (Virtual Address Descriptors):корень — EPROCESS.VadRoot(`RTL_AVL_TREE` в Windows 10+),узлы — MMVAD/MMVAD_SHORT с диапазонами StartingVpn/EndingVpn и флагами `u.VadFlags` (PrivateMemory, ProtectionMask, NoChange).Volatility-плагины vadinfo/vaddump/vadyarascan читают именно это дерево. Ключевое различение: mapped image( бэкенд — файл образа) против private executable memory( бэкенда нет) — второе почти всегда результат инъекции или шеллкода.',
         },
         {
           type: 'table',
@@ -327,7 +327,7 @@ export const m01: Module = {
         },
         {
           type: 'p',
-          text: 'ProtectionMask— 5-битный индекс защиты, эквивалентный константам `PAGE_*`: PAGE_READWRITE (0x04), PAGE_EXECUTE_READ (0x20), PAGE_EXECUTE_READWRITE (0x40). Volatilityрасширяет его типом региона (MEM_IMAGE/MEM_MAPPED/MEM_PRIVATE)и помечает аномалии: приватная исполняемая память, image-регионы с WRITECOPYпри живом процессе, области без файла-бэкенда. Именно эта комбинация отличает инжект от легитимной загрузки образа.',
+          text: 'ProtectionMask— 5-битный индекс защиты, эквивалентный константам `PAGE_*`: PAGE_READWRITE (0x04), PAGE_EXECUTE_READ (0x20), PAGE_EXECUTE_READWRITE (0x40). Volatility расширяет его типом региона (MEM_IMAGE/MEM_MAPPED/MEM_PRIVATE) и помечает аномалии: приватная исполняемая память, image-регионы с WRITECOPY при живом процессе, области без файла-бэкенда. Именно эта комбинация отличает инжект от легитимной загрузки образа.',
         },
         {
           type: 'code',
@@ -339,15 +339,15 @@ export const m01: Module = {
           type: 'callout',
           variant: 'info',
           title: 'Зачем нужен полный дамп',
-          text: 'User/kernel split— причина, почему дамп только процесса всегда уступает полному дампу памяти: без kernel-половины не видны EPROCESSчужих процессов, диспетчер объектов и сетевые структуры. Для живой реакции комбинируйте процессный дамп (PEB/TEB/VAD)с полным дампом — Volatility 3поддерживает оба сценария.',
+          text: 'User/kernel split— причина, почему дамп только процесса всегда уступает полному дампу памяти: без kernel-половины не видны EPROCESS чужих процессов, диспетчер объектов и сетевые структуры. Для живой реакции комбинируйте процессный дамп (PEB/TEB/VAD) с полным дампом — Volatility 3 поддерживает оба сценария.',
         },
         {
           type: 'cards',
           items: [
-            { title: 'Reserve/Commit', text: 'Двухступенчатое выделение: резерв адресов и гарантия backing. MEM_COMMITс PAGE_EXECUTE_READWRITE— маркер staging.' },
+            { title: 'Reserve/Commit', text: 'Двухступенчатое выделение: резерв адресов и гарантия backing. MEM_COMMIT с PAGE_EXECUTE_READWRITE— маркер staging.' },
             { title: 'Working set', text: 'Резидентные страницы. Выгруженные живут в pagefile:часть кода может отсутствовать в дампе.' },
-            { title: 'PTE/CR3', text: 'Четырёхуровневая трансляция, флаги NXи U/S. CR3 = DirectoryTableBaseдля перевода адресов.' },
-            { title: 'VAD', text: 'Дерево регионов процесса. VadRoot + MMVAD_SHORT— база vadinfoи поиска инжектов.' },
+            { title: 'PTE/CR3', text: 'Четырёхуровневая трансляция, флаги NX и U/S. CR3 = DirectoryTableBase для перевода адресов.' },
+            { title: 'VAD', text: 'Дерево регионов процесса. VadRoot + MMVAD_SHORT— база vadinfo и поиска инжектов.' },
           ],
         },
       ],
@@ -359,11 +359,11 @@ export const m01: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'Токен — описатель security-контекста: SIDпользователя и групп, привилегии, integrity level,источник (LogonSession).У процесса есть primary token (EPROCESS.Token,`EX_FAST_REF`), а поток может временно нести impersonation token (SetThreadToken /`NtSetInformationThread` с классом ThreadImpersonationToken).Все проверки доступа (AccessCheck)сравнивают SIDи привилегии токена с DACLобъекта.',
+          text: 'Токен — описатель security-контекста: SID пользователя и групп, привилегии, integrity level,источник (LogonSession).У процесса есть primary token (EPROCESS.Token,`EX_FAST_REF`), а поток может временно нести impersonation token (SetThreadToken /`NtSetInformationThread` с классом ThreadImpersonationToken).Все проверки доступа (AccessCheck) сравнивают SID и привилегии токена с DACL объекта.',
         },
         {
           type: 'p',
-          text: 'TOKEN: TokenId (LUID,уникален на объект), AuthenticationId (LUIDлогон-сессии — ключ к корреляции с 4624), TokenType (Primary/Impersonation)и ImpersonationLevel (SecurityAnonymous...SecurityDelegation), Privileges— массив LUID_AND_ATTRIBUTESс атрибутами SE_PRIVILEGE_ENABLED, UserAndGroups— SID_AND_ATTRIBUTESс флагами (SE_GROUP_ENABLED, SE_GROUP_INTEGRITY). Mimikatz`token::elevate` делает именно подмену этих полей через дублирование чужого TOKEN.',
+          text: 'TOKEN: TokenId (LUID,уникален на объект), AuthenticationId (LUID логон-сессии — ключ к корреляции с 4624), TokenType (Primary/Impersonation) и ImpersonationLevel (SecurityAnonymous...SecurityDelegation), Privileges— массив LUID_AND_ATTRIBUTES с атрибутами SE_PRIVILEGE_ENABLED, UserAndGroups— SID_AND_ATTRIBUTES с флагами (SE_GROUP_ENABLED, SE_GROUP_INTEGRITY). Mimikatz`token::elevate` делает именно подмену этих полей через дублирование чужого TOKEN.',
         },
         {
           type: 'table',
@@ -377,10 +377,10 @@ export const m01: Module = {
             ['SeTakeOwnershipPrivilege', 'Захват владельца ключей и файлов (отключение защиты)', 'Security 4673/4674, Sysmon EID 12/13'],
           ],
         },
-        { type: 'sub', text: 'SIDи целостность' },
+        { type: 'sub', text: 'SID и целостность' },
         {
           type: 'p',
-          text: 'SID— структура переменной длины: Revision, IdentifierAuthority(обычно S-1-5),счётчик SubAuthorityи RID(последний элемент). Локальный домен машины — S-1-5-21-x-y-z; RID 500— встроенный Administrator, RID 501— Guest, 512— Domain Admins, S-1-5-18— LocalSystem, S-1-5-19/20— Local/Network Service. Integrity level— отдельный SIDс префиксом S-1-16-: Low (4096), Medium (8192), High (12288), System (16384)— UACи AppContainerиспользуют ILдля изоляции, а TokenIntegrityLevelв TOKENпоказывает уровень процесса.',
+          text: 'SID— структура переменной длины: Revision, IdentifierAuthority( обычно S-1-5),счётчик SubAuthority и RID( последний элемент). Локальный домен машины — S-1-5-21-x-y-z; RID 500— встроенный Administrator, RID 501— Guest, 512— Domain Admins, S-1-5-18— LocalSystem, S-1-5-19/20— Local/Network Service. Integrity level— отдельный SID с префиксом S-1-16-: Low (4096), Medium (8192), High (12288), System (16384)— UAC и AppContainer используют IL для изоляции, а TokenIntegrityLevel в TOKEN показывает уровень процесса.',
         },
         {
           type: 'list',
@@ -395,24 +395,24 @@ export const m01: Module = {
         { type: 'sub', text: 'Диспетчер объектов' },
         {
           type: 'p',
-          text: 'Диспетчер объектов (object manager)создаёт все типы ядра: Process, Thread, Token, File, Key, Section, Event, Mutant, ALPC Portи другие; каждый тип описан OBJECT_TYPEс обратными вызовами (ParseProcedure, DeleteProcedure)и ValidAccessMask.Пространство имён — иерархия каталогов (`\\`, `\\Device`, `\\BaseNamedObjects`, `\\RPC Control`) — видна в WinObj.Аудит обращений и granted accessхэндлов — источник многих детектов: открытие lsass.exeили `\\Device\\HarddiskVolumeShadowCopy` с READ_DATA/PROCESS_VM_READ.',
+          text: 'Диспетчер объектов (object manager) создаёт все типы ядра: Process, Thread, Token, File, Key, Section, Event, Mutant, ALPC Port и другие; каждый тип описан OBJECT_TYPE с обратными вызовами (ParseProcedure, DeleteProcedure) и ValidAccessMask.Пространство имён — иерархия каталогов (`\\`, `\\Device`, `\\BaseNamedObjects`, `\\RPC Control`) — видна в WinObj.Аудит обращений и granted access хэндлов — источник многих детектов: открытие lsass.exe или `\\Device\\HarddiskVolumeShadowCopy` с READ_DATA/PROCESS_VM_READ.',
         },
         {
           type: 'p',
-          text: 'HANDLE_TABLE— на процесс (EPROCESS.ObjectTable): TableCodeуказывает на многоуровневую таблицу HANDLE_TABLE_ENTRY,где кроме указателя на объект хранятся биты GrantedAccess (PROCESS_VM_READ— 0x0010, PROCESS_VM_WRITE— 0x0020, PROCESS_CREATE_THREAD— 0x0002).Референс-подсчёт объясняет «потерянные» объекты: пока хэндлы живы, процесс-зомби не исчезнет из памяти. `NtDuplicateObject`/`NtClose` — механизм передачи прав между процессами; EDRотслеживают дублирование хэндлов на lsass.exe.',
+          text: 'HANDLE_TABLE— на процесс (EPROCESS.ObjectTable): TableCode указывает на многоуровневую таблицу HANDLE_TABLE_ENTRY,где кроме указателя на объект хранятся биты GrantedAccess (PROCESS_VM_READ— 0x0010, PROCESS_VM_WRITE— 0x0020, PROCESS_CREATE_THREAD— 0x0002).Референс-подсчёт объясняет «потерянные» объекты: пока хэндлы живы, процесс-зомби не исчезнет из памяти. `NtDuplicateObject`/`NtClose` — механизм передачи прав между процессами; EDR отслеживают дублирование хэндлов на lsass.exe.',
         },
         {
           type: 'callout',
           variant: 'danger',
           title: 'Token stealing',
-          text: 'Атакующий подменяет указатель EPROCESS.Tokenили дублирует чужой TOKEN— процесс получает права SYSTEMбез эскалации через UAC. Mimikatz (privilege::debug→ token::elevate)и модуль incognitoв Metasploitделают именно это. В дампе ловится сравнением TokenId/AuthenticationIdс родителем и списком логон-сессий (logonsessions);в телеметрии — Security 4673/4674и ETW-TI.',
+          text: 'Атакующий подменяет указатель EPROCESS.Token или дублирует чужой TOKEN— процесс получает права SYSTEM без эскалации через UAC. Mimikatz (privilege::debug→ token::elevate) и модуль incognito в Metasploit делают именно это. В дампе ловится сравнением TokenId/AuthenticationId с родителем и списком логон-сессий (logonsessions);в телеметрии — Security 4673/4674 и ETW-TI.',
         },
         {
           type: 'cards',
           items: [
             { title: 'Primary token', text: 'Токен процесса по умолчанию; живёт в EPROCESS.Token.' },
             { title: 'Impersonation token', text: 'Токен потока: SecurityImpersonation/Delegation;источники — Named Pipe, DCOM,токен клиента.' },
-            { title: 'GrantedAccess', text: 'Права хэндла в HANDLE_TABLE_ENTRY:маска 0x1410к lsass.exe— классический признак дампа.' },
+            { title: 'GrantedAccess', text: 'Права хэндла в HANDLE_TABLE_ENTRY:маска 0x1410 к lsass.exe— классический признак дампа.' },
             { title: 'Integrity level', text: 'S-1-16-: Low/Medium/High/System.Ограничивает запись между уровнями (UAC, AppContainer).' },
           ],
         },
@@ -423,9 +423,9 @@ export const m01: Module = {
       title: 'Реальные структуры: читаем WinDbg (dt nt!_EPROCESS, _ETHREAD)',
       summary: 'Практика с dt: символы, чтение вывода dt nt!_EPROCESS и _ETHREAD по полям, ходьба по ActiveProcessLinks вручную — база, на которой стоят все плагины Volatility.',
       blocks: [
-        { type: 'p', text: 'Volatility 3автоматизирует чтение структур ядра, но по сути это «dtна автопилоте»: те же ntoskrnl.exe,те же PDB-символы, те же поля EPROCESSи ETHREAD,что разбирались в m01-ch3.Разница между «данные в дампе битые» и «плагин ошибся» решается только умением прочитать структуру руками. Команда dt (display type)отладчика WinDbgпечатает раскладку любой структуры ядра: смещение каждого поля, его тип и — если дать адрес — текущие значения. Это язык, на котором написана вся memory forensics,поэтому глава — чистая практика: что набрать, что ты увидишь, что с этим делать.' },
-        { type: 'sub', text: 'Шаг 0:символы. Без них dtничего не скажет' },
-        { type: 'p', text: 'dtберёт раскладку структуры не из памяти, а из PDB-символов. Без символов команда отвечает `no typeinformation` и на этом заканчивается польза. Символы качаются с публичного сервера Microsoftпо GUIDконкретной сборки ntoskrnl.exe(он извлекается из самого дампа), поэтому локальный кэш настраивают один раз и дальше всё работает офлайн-кэшем:' },
+        { type: 'p', text: 'Volatility 3 автоматизирует чтение структур ядра, но по сути это «dt на автопилоте»: те же ntoskrnl.exe,те же PDB-символы, те же поля EPROCESS и ETHREAD,что разбирались в m01-ch3.Разница между «данные в дампе битые» и «плагин ошибся» решается только умением прочитать структуру руками. Команда dt (display type) отладчика WinDbg печатает раскладку любой структуры ядра: смещение каждого поля, его тип и — если дать адрес — текущие значения. Это язык, на котором написана вся memory forensics,поэтому глава — чистая практика: что набрать, что ты увидишь, что с этим делать.' },
+        { type: 'sub', text: 'Шаг 0:символы. Без них dt ничего не скажет' },
+        { type: 'p', text: 'dt берёт раскладку структуры не из памяти, а из PDB-символов. Без символов команда отвечает `no typeinformation` и на этом заканчивается польза. Символы качаются с публичного сервера Microsoft по GUID конкретной сборки ntoskrnl.exe( он извлекается из самого дампа), поэтому локальный кэш настраивают один раз и дальше всё работает офлайн-кэшем:' },
         { type: 'code', title: 'WinDbg: подключение символов и первая проверка', lang: 'windbg', code: `0: kd> .symfix+ c:\\symbols          // добавить сервер Microsoft к пути символов
 0: kd> .reload
 ...

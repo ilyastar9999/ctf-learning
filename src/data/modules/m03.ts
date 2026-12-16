@@ -15,27 +15,27 @@ export const m03: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'Portable Executable (PE)— единый формат для EXE, DLLи SYSв Windows:что бы ни лежало на диске, загрузчик читает его по одной схеме. Для реверсера PE-структура — это карта: где точка входа (entry point, EP),какие DLLи функции нужны образцу, что спрятано в ресурсах, когда он собран. Официальный источник — спецификация Microsoft PE/COFF Format;на практике достаточно знать поля, влияющие на загрузку, и карту Data Directories.',
+          text: 'Portable Executable (PE)— единый формат для EXE, DLL и SYS в Windows:что бы ни лежало на диске, загрузчик читает его по одной схеме. Для реверсера PE-структура — это карта: где точка входа (entry point, EP),какие DLL и функции нужны образцу, что спрятано в ресурсах, когда он собран. Официальный источник — спецификация Microsoft PE/COFF Format;на практике достаточно знать поля, влияющие на загрузку, и карту Data Directories.',
         },
         {
           type: 'sub',
-          text: 'DOS headerи PE signature',
+          text: 'DOS header и PE signature',
         },
         {
           type: 'p',
-          text: 'Файл начинается с **IMAGE_DOS_HEADER** (64байта): первое поле `e_magic` =`0x5A4D` — буквы `MZ`. Живое поле фактически одно — `e_lfanew` по смещению `0x3C`: это DWORD-смещение до PE-заголовка. Парсер прыгает на `e_lfanew`, валидирует сигнатуру `PE\\0\\0` (`0x00004550`) и дальше читает COFF.Сразу за DOS headerлежит DOS stub— легендарное «This program cannot be run in DOS mode»;модифицированный stub— популярное место для шеллкода и водяных знаков упаковщиков.',
+          text: 'Файл начинается с **IMAGE_DOS_HEADER** (64 байта): первое поле `e_magic` =`0x5A4D` — буквы `MZ`. Живое поле фактически одно — `e_lfanew` по смещению `0x3C`: это DWORD-смещение до PE-заголовка. Парсер прыгает на `e_lfanew`, валидирует сигнатуру `PE\\0\\0` (`0x00004550`) и дальше читает COFF.Сразу за DOS header лежит DOS stub— легендарное «This program cannot be run in DOS mode»;модифицированный stub— популярное место для шеллкода и водяных знаков упаковщиков.',
         },
         {
           type: 'sub',
-          text: 'IMAGE_FILE_HEADERи IMAGE_OPTIONAL_HEADER64',
+          text: 'IMAGE_FILE_HEADER и IMAGE_OPTIONAL_HEADER64',
         },
         {
           type: 'p',
-          text: '**IMAGE_FILE_HEADER** (COFF header, 20байт) — «паспорт» бинаря: `Machine` (`0x8664` x64,`0x014C` x86,`0xAA64` ARM64),`NumberOfSections`, `SizeOfOptionalHeader`, `Characteristics` (например, `0x0002` — executable,`0x2000` — DLL).Поле `TimeDateStamp` — Unix-время линковки в UTC:быстрая оценка возраста семпла и один из ключей кластеризации. Первый пункт проверки — но доверять ему наивно нельзя (см. calloutниже).',
+          text: '**IMAGE_FILE_HEADER** (COFF header, 20 байт) — «паспорт» бинаря: `Machine` (`0x8664` x64,`0x014C` x86,`0xAA64` ARM64),`NumberOfSections`, `SizeOfOptionalHeader`, `Characteristics` (например, `0x0002` — executable,`0x2000` — DLL).Поле `TimeDateStamp` — Unix-время линковки в UTC:быстрая оценка возраста семпла и один из ключей кластеризации. Первый пункт проверки — но доверять ему наивно нельзя (см. callout ниже).',
         },
         {
           type: 'p',
-          text: '**IMAGE_OPTIONAL_HEADER64** (Magic`0x20B`; у 32-бит PE32 Magic`0x10B`) — центральный блок: `AddressOfEntryPoint` (RVAточки входа), `ImageBase` (по умолчанию `0x140000000` для x64 EXE),`SectionAlignment`/`FileAlignment` (типично `0x1000`/`0x200`), `SizeOfImage`, `SizeOfHeaders`, `Subsystem` (`2` — GUI,`3` — console).Поле `NumberOfRvaAndSizes` (норма — 16)задаёт длину массива Data Directories. EPв первой секции — норма; EPв последней секции — классический маркер упаковщика.',
+          text: '**IMAGE_OPTIONAL_HEADER64** (Magic`0x20B`; у 32-бит PE32 Magic`0x10B`) — центральный блок: `AddressOfEntryPoint` (RVA точки входа), `ImageBase` ( по умолчанию `0x140000000` для x64 EXE),`SectionAlignment`/`FileAlignment` ( типично `0x1000`/`0x200`), `SizeOfImage`, `SizeOfHeaders`, `Subsystem` (`2` — GUI,`3` — console).Поле `NumberOfRvaAndSizes` ( норма — 16) задаёт длину массива Data Directories. EP в первой секции — норма; EP в последней секции — классический маркер упаковщика.',
         },
         {
           type: 'table',
@@ -71,7 +71,7 @@ export const m03: Module = {
         },
         {
           type: 'p',
-          text: 'Стандартные секции: `.text` — код (RX);`.rdata` — read-onlyданные: константы, строки, у MSVCздесь же IAT;`.data` — пишемое; `.rsrc` — ресурсы; `.reloc` — релокации. Нестандартные имена (`UPX0`, `UPX1`, `.aspack`, `.themida`) почти всегда указывают на упаковщик, а секция с флагами write+execute— на самораспаковку. Адресация: **RVA** — смещение от ImageBase;**VA** — фактический адрес в процессе: `VA = ImageBase +RVA`. На диске всё в RVA,в памяти после ASLR ImageBaseменяется — поэтому смещения между файлом и дампом сравнивай только через RVA.',
+          text: 'Стандартные секции: `.text` — код (RX);`.rdata` — read-only данные: константы, строки, у MSVC здесь же IAT;`.data` — пишемое; `.rsrc` — ресурсы; `.reloc` — релокации. Нестандартные имена (`UPX0`, `UPX1`, `.aspack`, `.themida`) почти всегда указывают на упаковщик, а секция с флагами write+execute— на самораспаковку. Адресация: **RVA** — смещение от ImageBase;**VA** — фактический адрес в процессе: `VA = ImageBase +RVA`. На диске всё в RVA,в памяти после ASLR ImageBase меняется — поэтому смещения между файлом и дампом сравнивай только через RVA.',
         },
         {
           type: 'code',
@@ -83,7 +83,7 @@ export const m03: Module = {
           type: 'callout',
           variant: 'info',
           title: 'TimeDateStamp подделывают',
-          text: 'Компилятору и упаковщику ничего не стоит переписать `TimeDateStamp`. Сверяй время сборки по независимым точкам: Rich header(ключ XORпривязан к таймстампу), debug directory,артефакты в ресурсах и overlay.Расхождение — само по себе индикатор ручной сборки или намеренной обфускации.',
+          text: 'Компилятору и упаковщику ничего не стоит переписать `TimeDateStamp`. Сверяй время сборки по независимым точкам: Rich header( ключ XOR привязан к таймстампу), debug directory,артефакты в ресурсах и overlay.Расхождение — само по себе индикатор ручной сборки или намеренной обфускации.',
         },
       ],
     },
@@ -94,39 +94,39 @@ export const m03: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'Если заголовки — паспорт, то таблицы импорта и экспорта — биография: по IATвидно, чем образец собирается заниматься. Загрузчик Windowsработает с теми же структурами, поэтому понимание IAT/EAT— одновременно и статический анализ, и подготовка к главе о загрузке (m03-ch4).',
+          text: 'Если заголовки — паспорт, то таблицы импорта и экспорта — биография: по IAT видно, чем образец собирается заниматься. Загрузчик Windows работает с теми же структурами, поэтому понимание IAT/EAT— одновременно и статический анализ, и подготовка к главе о загрузке (m03-ch4).',
         },
         {
           type: 'sub',
-          text: 'IMAGE_IMPORT_DESCRIPTOR: ILTи IAT',
+          text: 'IMAGE_IMPORT_DESCRIPTOR: ILT и IAT',
         },
         {
           type: 'p',
-          text: 'Import table— нуль-терминированный массив **IMAGE_IMPORT_DESCRIPTOR**: `OriginalFirstThunk` (RVAна ILT),`TimeDateStamp`, `ForwarderChain`, `Name` (RVAна имя DLL),`FirstThunk` (RVAна IAT).Конец массива — дескриптор из нулей. ILT (Import Lookup Table)и IAT (Import Address Table)— параллельные массивы **IMAGE_THUNK_DATA**; до загрузки они указывают на одинаковые элементы.',
+          text: 'Import table— нуль-терминированный массив **IMAGE_IMPORT_DESCRIPTOR**: `OriginalFirstThunk` (RVA на ILT),`TimeDateStamp`, `ForwarderChain`, `Name` (RVA на имя DLL),`FirstThunk` (RVA на IAT).Конец массива — дескриптор из нулей. ILT (Import Lookup Table) и IAT (Import Address Table)— параллельные массивы **IMAGE_THUNK_DATA**; до загрузки они указывают на одинаковые элементы.',
         },
         {
           type: 'p',
-          text: 'Элемент массива: если выставлен старший бит (`0x8000000000000000` на x64)— импорт по ординалу (ordinal import),имя нигде не хранится; иначе RVAна **IMAGE_IMPORT_BY_NAME** — структура `Hint` (WORD,подсказка индекса в EAT) +ASCII-имя функции (hint/name table).При загрузке загрузчик ищет адрес в EAT DLLи вписывает его прямо в IAT; ILTостаётся нетронутым — по нему всегда видно, что именно импортировалось.',
+          text: 'Элемент массива: если выставлен старший бит (`0x8000000000000000` на x64)— импорт по ординалу (ordinal import),имя нигде не хранится; иначе RVA на **IMAGE_IMPORT_BY_NAME** — структура `Hint` (WORD,подсказка индекса в EAT) +ASCII-имя функции (hint/name table).При загрузке загрузчик ищет адрес в EAT DLL и вписывает его прямо в IAT; ILT остаётся нетронутым — по нему всегда видно, что именно импортировалось.',
         },
         {
           type: 'sub',
-          text: 'Boundи delay-loadимпорт',
+          text: 'Bound и delay-load импорт',
         },
         {
           type: 'p',
-          text: 'Bound imports:если `TimeDateStamp` в дескрипторе не ноль, адреса заранее вписаны под конкретную версию DLL— оптимизация старых версий Windows,сегодня редкость, но по ней видно, под чей `ntdll` образ привязывали. Delay-load (Data Directory 13,**IMAGE_DELAYLOAD_DESCRIPTOR**) — противоположность: DLLподгружается при первом вызове через helper`__delayLoadHelper2`. Для конфиг-экстракции это важно: `wininet`, `winhttp`, `WS2_32` в delay-loadвыглядят в статике чисто, а сетевой стек появляется только после первого обращения.',
+          text: 'Bound imports:если `TimeDateStamp` в дескрипторе не ноль, адреса заранее вписаны под конкретную версию DLL— оптимизация старых версий Windows,сегодня редкость, но по ней видно, под чей `ntdll` образ привязывали. Delay-load (Data Directory 13,**IMAGE_DELAYLOAD_DESCRIPTOR**) — противоположность: DLL подгружается при первом вызове через helper`__delayLoadHelper2`. Для конфиг-экстракции это важно: `wininet`, `winhttp`, `WS2_32` в delay-load выглядят в статике чисто, а сетевой стек появляется только после первого обращения.',
         },
         {
           type: 'sub',
-          text: 'Экспорт: EATи forwarders',
+          text: 'Экспорт: EAT и forwarders',
         },
         {
           type: 'p',
-          text: 'Export tableописывается **IMAGE_EXPORT_DIRECTORY** (Data Directory 0):`NumberOfFunctions`, `NumberOfNames`, `Base` (начало ординалов) и три массива — `AddressOfFunctions`, `AddressOfNames`, `AddressOfNameOrdinals`. Forwarder— случай, когда RVA«функции» указывает не на код, а на строку вида `NTDLL.strcpy`: вызов переправляется в чужой модуль. Так классически работают строковые функции `msvcrt` → `ntdll` и часть экспортов `kernelbase` → `ntdll`; для аналитика forwarder— подсказка, где искать реальную реализацию.',
+          text: 'Export table описывается **IMAGE_EXPORT_DIRECTORY** (Data Directory 0):`NumberOfFunctions`, `NumberOfNames`, `Base` (начало ординалов) и три массива — `AddressOfFunctions`, `AddressOfNames`, `AddressOfNameOrdinals`. Forwarder— случай, когда RVA«функции» указывает не на код, а на строку вида `NTDLL.strcpy`: вызов переправляется в чужой модуль. Так классически работают строковые функции `msvcrt` → `ntdll` и часть экспортов `kernelbase` → `ntdll`; для аналитика forwarder— подсказка, где искать реальную реализацию.',
         },
         {
           type: 'p',
-          text: 'В чистых утилитах IATчитается как план действий: `WSAStartup` +`connect` — сеть, `RegSetValue` — персистентность, `IsDebuggerPresent` — анти-отладка. Обфускация ломает эту карту: ручная загрузка через `LdrLoadDll`/`LoadLibraryA` +обход EATпо хешу (классика — ROR13),прямые syscalls,резолвер в TLS callback.Тогда IATсжимается до `VirtualAlloc`/`VirtualProtect`/`GetProcAddress` — и это само по себе вердикт.',
+          text: 'В чистых утилитах IAT читается как план действий: `WSAStartup` +`connect` — сеть, `RegSetValue` — персистентность, `IsDebuggerPresent` — анти-отладка. Обфускация ломает эту карту: ручная загрузка через `LdrLoadDll`/`LoadLibraryA` +обход EAT по хешу ( классика — ROR13),прямые syscalls,резолвер в TLS callback.Тогда IAT сжимается до `VirtualAlloc`/`VirtualProtect`/`GetProcAddress` — и это само по себе вердикт.',
         },
         {
           type: 'table',
@@ -153,7 +153,7 @@ export const m03: Module = {
           type: 'callout',
           variant: 'tip',
           title: 'Минимальный IAT — это диагноз',
-          text: 'Три-пять импортов с `VirtualAlloc`/`VirtualProtect`/`GetProcAddress` — упаковщик или self-resolver.Не трать время на угадывание: проверь Data Directory 13 (Delay Import)на сетевые DLLи сразу планируй run-to-OEP (m04-ch5).',
+          text: 'Три-пять импортов с `VirtualAlloc`/`VirtualProtect`/`GetProcAddress` — упаковщик или self-resolver.Не трать время на угадывание: проверь Data Directory 13 (Delay Import) на сетевые DLL и сразу планируй run-to-OEP (m04-ch5).',
         },
       ],
     },
@@ -168,21 +168,21 @@ export const m03: Module = {
         },
         {
           type: 'p',
-          text: 'Компилятор не знает, по какому адресу образ ляжет в памяти, поэтому абсолютные адреса помечаются и собираются в `.reloc`: цепочку блоков **IMAGE_BASE_RELOCATION** (`VirtualAddress`, `SizeOfBlock`) с записями-WORD: старшие 4бита — тип, младшие 12— смещение от `VirtualAddress`. Тип `10` — **IMAGE_REL_BASED_DIR64** (патчим 8байт на x64),тип `3` — HIGHLOW (4байта, x86),тип `0` — IMAGE_REL_BASED_ABSOLUTE,чистый паддинг. При ASLRи смещённой базе загрузчик проходит `.reloc` и применяет дельту к каждой записи. EXEс флагом `DYNAMIC_BASE`, но без `.reloc` — аномалия ручной сборки.',
+          text: 'Компилятор не знает, по какому адресу образ ляжет в памяти, поэтому абсолютные адреса помечаются и собираются в `.reloc`: цепочку блоков **IMAGE_BASE_RELOCATION** (`VirtualAddress`, `SizeOfBlock`) с записями-WORD: старшие 4 бита — тип, младшие 12— смещение от `VirtualAddress`. Тип `10` — **IMAGE_REL_BASED_DIR64** ( патчим 8 байт на x64),тип `3` — HIGHLOW (4 байта, x86),тип `0` — IMAGE_REL_BASED_ABSOLUTE,чистый паддинг. При ASLR и смещённой базе загрузчик проходит `.reloc` и применяет дельту к каждой записи. EXE с флагом `DYNAMIC_BASE`, но без `.reloc` — аномалия ручной сборки.',
         },
         {
           type: 'sub',
-          text: 'TLS directoryи callbacks',
+          text: 'TLS directory и callbacks',
         },
         {
           type: 'p',
-          text: '**IMAGE_TLS_DIRECTORY** (Data Directory 9)хранит границы статического TLSи `AddressOfCallBacks` — указатель на нуль-терминированный массив адресов функций (**TLS callbacks**). Загрузчик вызывает их при создании процесса до передачи управления на entry pointи при каждом attachпотока. Легитимно — инициализация CRTи `__declspec(thread)`; у малвари — классическое место первой стадии: анти-отладка и распаковка происходят до того, как аналитик доберётся до EP.',
+          text: '**IMAGE_TLS_DIRECTORY** (Data Directory 9) хранит границы статического TLS и `AddressOfCallBacks` — указатель на нуль-терминированный массив адресов функций (**TLS callbacks**). Загрузчик вызывает их при создании процесса до передачи управления на entry point и при каждом attach потока. Легитимно — инициализация CRT и `__declspec(thread)`; у малвари — классическое место первой стадии: анти-отладка и распаковка происходят до того, как аналитик доберётся до EP.',
         },
         {
           type: 'callout',
           variant: 'warn',
           title: 'TLS callback исполняется раньше entry point',
-          text: 'Если в Data Directory 9лежит непустой массив, брейкпоинт на EPбесполезен: часть работы уже случилась. В x64dbgвключи события TLS Callbacks (Options→ Preferences→ Events)или ставь брейк прямо на адрес из `AddressOfCallBacks`.',
+          text: 'Если в Data Directory 9 лежит непустой массив, брейкпоинт на EP бесполезен: часть работы уже случилась. В x64dbg включи события TLS Callbacks (Options→ Preferences→ Events) или ставь брейк прямо на адрес из `AddressOfCallBacks`.',
         },
         {
           type: 'sub',
@@ -190,7 +190,7 @@ export const m03: Module = {
         },
         {
           type: 'p',
-          text: 'Ресурсы — дерево с типами: `RT_ICON`/`RT_GROUP_ICON` (подделка иконки под легитимное приложение), `RT_VERSION` (VERSIONINFO:компания, версия, оригинальное имя — быстрые IOC,но их часто спуфят), `RT_STRING`, `RT_MANIFEST` (в т.ч. запрошенный уровень UAC`requireAdministrator`). Наиболее интересен `RT_RCDATA` — произвольный blob:там регулярно лежит второй PEили конфиг. MZ-сигнатура внутри RCDATAразмером в сотни килобайт — почти всегда дроппер.',
+          text: 'Ресурсы — дерево с типами: `RT_ICON`/`RT_GROUP_ICON` ( подделка иконки под легитимное приложение), `RT_VERSION` (VERSIONINFO:компания, версия, оригинальное имя — быстрые IOC,но их часто спуфят), `RT_STRING`, `RT_MANIFEST` ( в т.ч. запрошенный уровень UAC`requireAdministrator`). Наиболее интересен `RT_RCDATA` — произвольный blob:там регулярно лежит второй PE или конфиг. MZ-сигнатура внутри RCDATA размером в сотни килобайт — почти всегда дроппер.',
         },
         {
           type: 'sub',
@@ -198,7 +198,7 @@ export const m03: Module = {
         },
         {
           type: 'p',
-          text: 'Rich header— неофициальная структура между DOS stubи PE header:блок `DanS`, XOR-ключ привязан к `TimeDateStamp`, дальше — пары (IDинструмента, счётчик): версии Visual Studio,линкера, MASM.Это отпечаток сборочной среды, поэтому Rich headerактивно используют для фингерпринтинга компилятора и классификации семейств, в том числе в публичных отслеживателях образцов. У упаковщиков и минимальных сборок Rich headerчасто срезан — тоже маркер.',
+          text: 'Rich header— неофициальная структура между DOS stub и PE header:блок `DanS`, XOR-ключ привязан к `TimeDateStamp`, дальше — пары (ID инструмента, счётчик): версии Visual Studio,линкера, MASM.Это отпечаток сборочной среды, поэтому Rich header активно используют для фингерпринтинга компилятора и классификации семейств, в том числе в публичных отслеживателях образцов. У упаковщиков и минимальных сборок Rich header часто срезан — тоже маркер.',
         },
         {
           type: 'sub',
@@ -206,7 +206,7 @@ export const m03: Module = {
         },
         {
           type: 'p',
-          text: 'Managed-образ распознаётся мгновенно: Data Directory 14 (COM Descriptor)→ **IMAGE_COR20_HEADER**, а в импорте — `mscoree._CorExeMain`. Код хранится в IL (CIL),метаданные — в кучах `#~`, `#Strings`, `#US`; ресурсы .NETлежат в отдельном потоке. Для REэто означает почти полный декомпилятор (dnSpyEx/ILSpy, m04-ch7)вместо дизассемблера. Исключение — образы, собранные NGEN: ILпревращён в native-код, и путь только через дизассемблер.',
+          text: 'Managed-образ распознаётся мгновенно: Data Directory 14 (COM Descriptor)→ **IMAGE_COR20_HEADER**, а в импорте — `mscoree._CorExeMain`. Код хранится в IL (CIL),метаданные — в кучах `#~`, `#Strings`, `#US`; ресурсы .NET лежат в отдельном потоке. Для RE это означает почти полный декомпилятор (dnSpyEx/ILSpy, m04-ch7) вместо дизассемблера. Исключение — образы, собранные NGEN: IL превращён в native-код, и путь только через дизассемблер.',
         },
         {
           type: 'table',
@@ -231,11 +231,11 @@ export const m03: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'Файл PEна диске и образ PEв памяти — разные сущности: между ними стоит загрузчик Windows,и он же оставляет форензик-эхо. Понимание его шагов объясняет, почему брейкпоинт на `VirtualAlloc` ловит упаковщик и почему удалённый с диска файл продолжает существовать как mapped imageв памяти.',
+          text: 'Файл PE на диске и образ PE в памяти — разные сущности: между ними стоит загрузчик Windows,и он же оставляет форензик-эхо. Понимание его шагов объясняет, почему брейкпоинт на `VirtualAlloc` ловит упаковщик и почему удалённый с диска файл продолжает существовать как mapped image в памяти.',
         },
         {
           type: 'sub',
-          text: 'Путь образа: от CreateProcessдо entry point',
+          text: 'Путь образа: от CreateProcess до entry point',
         },
         {
           type: 'list',
@@ -247,13 +247,13 @@ export const m03: Module = {
             'Импорт: рекурсивная загрузка DLL-зависимостей — каждая DLL проходит те же шаги',
             'Заполнение IAT адресами функций из EAT загруженных DLL',
             'TLS callbacks — исполнение до передачи управления на EP',
-            'Защита страниц: `.text` → RX(запрет write),данные → RW— модель $W^X$;инициализация CFGиз Load Config(`GuardCFCheckFunctionPointer`)',
+            'Защита страниц: `.text` → RX( запрет write),данные → RW— модель $W^X$;инициализация CFG из Load Config(`GuardCFCheckFunctionPointer`)',
             'Старт главного потока: `RtlUserThreadStart` → `LdrInitializeThunk` → передача управления на `AddressOfEntryPoint`',
           ],
         },
         {
           type: 'p',
-          text: 'Управление уходит в ntdll:`RtlUserThreadStart` — точка старта любого user-modeпотока, `LdrInitializeThunk` — хук, через который загрузчик доинициализирует процесс (TLS,импорты, internal-этапы вроде `LdrpInitializeProcess`). Всё это происходит до EP,поэтому «брейкпоинт на entry point»не гарантирует первую инструкцию образца — особенно при TLS callbacksили packer stub.',
+          text: 'Управление уходит в ntdll:`RtlUserThreadStart` — точка старта любого user-mode потока, `LdrInitializeThunk` — хук, через который загрузчик доинициализирует процесс (TLS,импорты, internal-этапы вроде `LdrpInitializeProcess`). Всё это происходит до EP,поэтому «брейкпоинт на entry point»не гарантирует первую инструкцию образца — особенно при TLS callbacks или packer stub.',
         },
         {
           type: 'sub',
@@ -261,7 +261,7 @@ export const m03: Module = {
         },
         {
           type: 'p',
-          text: 'Упаковщик держит оригинальный код в сжатом/зашифрованном виде (entropyсекций около 8.0),а его stubпри старте выделяет новую память (`VirtualAlloc` RWX),расшифровывает образ, динамически пересобирает импорты и прыгает на **OEP** (original entrypoint).Момент прыжка — узкое место: память с расшифрованным кодом уже существует, переход RWX→ RXв рамках $W^X$почти всегда виден. Поэтому run-to-OEPработает на подавляющем большинстве упаковщиков (m04-ch5).',
+          text: 'Упаковщик держит оригинальный код в сжатом/зашифрованном виде (entropy секций около 8.0),а его stub при старте выделяет новую память (`VirtualAlloc` RWX),расшифровывает образ, динамически пересобирает импорты и прыгает на **OEP** (original entrypoint).Момент прыжка — узкое место: память с расшифрованным кодом уже существует, переход RWX→ RX в рамках $W^X$ почти всегда виден. Поэтому run-to-OEP работает на подавляющем большинстве упаковщиков (m04-ch5).',
         },
         {
           type: 'sub',
@@ -269,7 +269,7 @@ export const m03: Module = {
         },
         {
           type: 'p',
-          text: 'В живом процессе: `PEB.ImageBase` — фактическая база (заявленная могла измениться при ASLR),VAD-записи типа Mappedссылаются на имя файла образа, рабочий набор (working set)хранит след секций. Объект секции сохраняет полный путь образа (`\\Device\\HarddiskVolume...\\sample.exe`) — поэтому имя малвари живёт в памяти даже после удаления файла. При анализе дампов памяти это мост между процессом и файловым артефактом.',
+          text: 'В живом процессе: `PEB.ImageBase` — фактическая база (заявленная могла измениться при ASLR),VAD-записи типа Mapped ссылаются на имя файла образа, рабочий набор (working set) хранит след секций. Объект секции сохраняет полный путь образа (`\\Device\\HarddiskVolume...\\sample.exe`) — поэтому имя малвари живёт в памяти даже после удаления файла. При анализе дампов памяти это мост между процессом и файловым артефактом.',
         },
         {
           type: 'table',
@@ -288,7 +288,7 @@ export const m03: Module = {
           type: 'callout',
           variant: 'info',
           title: 'Mapped image переживёт удаление файла',
-          text: 'Образец, удалённый с диска через секунду после запуска, продолжает жить как объект секции и VADс именем пути. На live responseдамп памяти и Memory Mapв Process Explorer— способ вернуть имя образца, которого на диске уже нет.',
+          text: 'Образец, удалённый с диска через секунду после запуска, продолжает жить как объект секции и VAD с именем пути. На live response дамп памяти и Memory Map в Process Explorer— способ вернуть имя образца, которого на диске уже нет.',
         },
       ],
     },
@@ -299,7 +299,7 @@ export const m03: Module = {
       blocks: [
         {
           type: 'p',
-          text: 'Триаж PE— это дисциплина порядка действий, а не знание всех полей: 10–15 минут на образец хватает, чтобы получить гипотезу (упакован? семейство? поведение?). Workflowниже сознательно расставляет инструменты по цене минуты: сначала то, что даёт вердикт быстрее всего.',
+          text: 'Триаж PE— это дисциплина порядка действий, а не знание всех полей: 10–15 минут на образец хватает, чтобы получить гипотезу (упакован? семейство? поведение?). Workflow ниже сознательно расставляет инструменты по цене минуты: сначала то, что даёт вердикт быстрее всего.',
         },
         {
           type: 'list',
@@ -322,14 +322,14 @@ export const m03: Module = {
           type: 'cards',
           items: [
             { title: 'pestudio', text: 'Мгновенный список флагов и индикаторов PE;бесплатной версии достаточно для 90% триажа.' },
-            { title: 'PE-bear', text: 'Аккуратный просмотр всех структур PEбез правки — удобно сверять поля между собой.' },
+            { title: 'PE-bear', text: 'Аккуратный просмотр всех структур PE без правки — удобно сверять поля между собой.' },
             { title: 'CFF Explorer', text: 'Explorer Suite:просмотр и редактирование ресурсов, полей, экспорта.' },
             { title: 'Detect It Easy', text: 'Определение компилятора и упаковщика по сигнатурам; CLI-вариант `diec` для скриптов.' },
           ],
         },
         {
           type: 'p',
-          text: 'Что считать аномалией: `NumberOfSections` = 0;нестандартные имена секций (non-standard section names);`SizeOfRawData` = 0при большом `VirtualSize`; entropyсекции выше 7.2; EPв последней секции; большой overlayза последней секцией. По отдельности каждый признак шумит, связка из двух-трёх — почти приговор упаковщику или ручной сборке.',
+          text: 'Что считать аномалией: `NumberOfSections` = 0;нестандартные имена секций (non-standard section names);`SizeOfRawData` = 0 при большом `VirtualSize`; entropy секции выше 7.2; EP в последней секции; большой overlay за последней секцией. По отдельности каждый признак шумит, связка из двух-трёх — почти приговор упаковщику или ручной сборке.',
         },
         {
           type: 'code',
@@ -339,15 +339,15 @@ export const m03: Module = {
         },
         {
           type: 'sub',
-          text: 'x64dbgпервичный проход',
+          text: 'x64dbg первичный проход',
         },
         {
           type: 'p',
-          text: 'Открывай образец под отладчиком (никогда не двойным кликом) и включи события TLS Callbacksв Options→ Preferences→ Events.Первый проход — не глубокая отладка, а reconnaissance:где EP,что делают TLS callbacks,сколько памяти выделяется на старте. Разово пройди `erun` и смотри Memory Map:появление новой RWX-секции — признак распаковки в памяти, и это точка перехода к run-to-OEP (m04-ch5).',
+          text: 'Открывай образец под отладчиком (никогда не двойным кликом) и включи события TLS Callbacks в Options→ Preferences→ Events.Первый проход — не глубокая отладка, а reconnaissance:где EP,что делают TLS callbacks,сколько памяти выделяется на старте. Разово пройди `erun` и смотри Memory Map:появление новой RWX-секции — признак распаковки в памяти, и это точка перехода к run-to-OEP (m04-ch5).',
         },
         {
           type: 'sub',
-          text: 'Чеклист: 10признаков подозрительного PE',
+          text: 'Чеклист: 10 признаков подозрительного PE',
         },
         {
           type: 'list',
@@ -368,7 +368,7 @@ export const m03: Module = {
           type: 'callout',
           variant: 'tip',
           title: 'Срезай шум',
-          text: 'В 80% случаев вердикт дают Data Directoriesи импорты: посмотри индексы 1 (Import), 9 (TLS), 13 (Delay Import), 14 (COM)и IAT— остальное редко меняет мнение. Глубокий разбор секций оставь для целевого анализа, а не для триажа.',
+          text: 'В 80% случаев вердикт дают Data Directories и импорты: посмотри индексы 1 (Import), 9 (TLS), 13 (Delay Import), 14 (COM) и IAT— остальное редко меняет мнение. Глубокий разбор секций оставь для целевого анализа, а не для триажа.',
         },
       ],
     },
@@ -377,9 +377,9 @@ export const m03: Module = {
       title: 'PE-заголовки руками: парсинг на Python',
       summary: 'Полный разбор PE-заголовков без библиотек: собираем минимальный валидный PE64 прямо в памяти и парсим его struct-ом — DOS header, COFF, Optional, DataDirectory, секции, RVA→offset.',
       blocks: [
-        { type: 'p', text: 'pefile, pestudioи PE-bearдают готовый ответ, но парсер, написанный руками, — это окончательное понимание раскладки из m03-ch1:ты больше не «смотишь в PE-bear»,а знаешь, откуда каждая цифра. Практические поводы написать свой парсер: Pyodideи чистые Python-окружения без pip (pefileнедоступен), учебные и экзаменационные задачи «распечатай заголовки PE»,а также разбор битых/нестандартных образцов, которые библиотеки отказываются читать. Код этой главы самодостаточен: он сам собирает минимальный валидный PE64прямо в памяти и тут же его парсит — runnableбез единого файла.'},
-        { type: 'sub', text: 'Шаг 1:собираем подопытный PEв памяти'},
-        { type: 'p', text: 'Чтобы парсер был честным, ему нужен настоящий PE.Мы соберём его по схеме из m03-ch1: DOS header 64байта (живое поле одно — e_lfanewпо смещению 0x3C),сигнатура PE\\0\\0, COFF header 20байт, Optional header PE32+ (112байт) плюс 16пустых Data Directory(по 8байт — итого SizeOfOptionalHeader 240),таблица секций по 40байт на запись. Две секции: исполняемый .textи .idataс непустой директорией Import— так, чтобы в выводе было что разбирать. Заголовки добиваются нулями до FileAlignment (0x200),тела секций кладутся по PointerToRawData.'},
+        { type: 'p', text: 'pefile, pestudio и PE-bear дают готовый ответ, но парсер, написанный руками, — это окончательное понимание раскладки из m03-ch1:ты больше не «смотишь в PE-bear»,а знаешь, откуда каждая цифра. Практические поводы написать свой парсер: Pyodide и чистые Python-окружения без pip (pefile недоступен), учебные и экзаменационные задачи «распечатай заголовки PE»,а также разбор битых/нестандартных образцов, которые библиотеки отказываются читать. Код этой главы самодостаточен: он сам собирает минимальный валидный PE64 прямо в памяти и тут же его парсит — runnable без единого файла.'},
+        { type: 'sub', text: 'Шаг 1:собираем подопытный PE в памяти'},
+        { type: 'p', text: 'Чтобы парсер был честным, ему нужен настоящий PE.Мы соберём его по схеме из m03-ch1: DOS header 64 байта (живое поле одно — e_lfanew по смещению 0x3C),сигнатура PE\\0\\0, COFF header 20 байт, Optional header PE32+ (112 байт) плюс 16 пустых Data Directory(по 8 байт — итого SizeOfOptionalHeader 240),таблица секций по 40 байт на запись. Две секции: исполняемый .text и .idata с непустой директорией Import— так, чтобы в выводе было что разбирать. Заголовки добиваются нулями до FileAlignment (0x200),тела секций кладутся по PointerToRawData.'},
         { type: 'code', title: 'Сборка минимального PE64 + полный парсер заголовков', lang: 'python', runnable: true, code: `import math
 import struct
 from datetime import datetime, timezone

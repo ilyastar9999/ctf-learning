@@ -12,9 +12,9 @@ export const m05: Module = {
       title: 'Архитектура журналирования',
       summary: 'Служба EventLog, каналы и провайдеры, внутренности .evtx, retention и очистка, WEF.',
       blocks: [
-        { type: 'p', text: 'Журналирование Windowsпостроено вокруг службы **Windows Event Log** (`eventlog`, запускается как svchost-процесс). Приложения и компоненты системы не пишут в файлы напрямую: они публикуют события через **провайдеры** (Event Tracing providers + Manifest-based),а служба раскладывает их по каналам. Понимание этой схемы объясняет, почему одни события надёжны, а другие зависят от настроек и состояния служб.' },
+        { type: 'p', text: 'Журналирование Windows построено вокруг службы **Windows Event Log** (`eventlog`, запускается как svchost-процесс). Приложения и компоненты системы не пишут в файлы напрямую: они публикуют события через **провайдеры** (Event Tracing providers + Manifest-based),а служба раскладывает их по каналам. Понимание этой схемы объясняет, почему одни события надёжны, а другие зависят от настроек и состояния служб.' },
         { type: 'sub', text: 'Каналы журналов' },
-        { type: 'p', text: 'Каналы делятся на два уровня: **Windows Logs** (Application, Security, System, Setup, ForwardedEvents)и **Applications and Services Logs** — сотни операционных каналов компонентов (PowerShell, Sysmon, TerminalServices, WMI-Activityи т.д.). У каждого канала свои права доступа: Securityчитается только с привилегией **SeSecurityPrivilege**.' },
+        { type: 'p', text: 'Каналы делятся на два уровня: **Windows Logs** (Application, Security, System, Setup, ForwardedEvents) и **Applications and Services Logs** — сотни операционных каналов компонентов (PowerShell, Sysmon, TerminalServices, WMI-Activity и т.д.). У каждого канала свои права доступа: Security читается только с привилегией **SeSecurityPrivilege**.' },
         { type: 'table', head: ['Канал', 'Файл в winevt\\Logs', 'Что содержит'], rows: [
           ['Security', 'Security.evtx', 'Аудит: входы, процессы, объекты, политики'],
           ['System', 'System.evtx', 'Службы, драйверы, питание, очистка'],
@@ -22,8 +22,8 @@ export const m05: Module = {
           ['PowerShell', 'Microsoft-Windows-PowerShell%4Operational.evtx', 'Скрипт-блоки, модули, транскрипты'],
           ['Sysmon', 'Microsoft-Windows-Sysmon%4Operational.evtx', 'Телеметрия процессов, сети, файлов'],
         ] },
-        { type: 'sub', text: 'Формат .evtxизнутри' },
-        { type: 'p', text: 'Файл .evtx— бинарный контейнер: File Header,затем **chunks** по 64КиБ, каждый со своим заголовком и контрольной суммой. События хранятся не как XML,а как **binary XML**: структура события описывается шаблонами (template instances),а в записи лежат только подставляемые значения. Это компактно, но требует парсера. Важный форензик-эффект: при ротации старые записи физически остаются в slack spaceчанков — их вытаскивают инструменты карвинга.' },
+        { type: 'sub', text: 'Формат .evtx изнутри' },
+        { type: 'p', text: 'Файл .evtx— бинарный контейнер: File Header,затем **chunks** по 64 КиБ, каждый со своим заголовком и контрольной суммой. События хранятся не как XML,а как **binary XML**: структура события описывается шаблонами (template instances),а в записи лежат только подставляемые значения. Это компактно, но требует парсера. Важный форензик-эффект: при ротации старые записи физически остаются в slack space чанков — их вытаскивают инструменты карвинга.' },
         { type: 'list', items: [
           'Основной путь: `C:\\Windows\\System32\\winevt\\Logs`',
           'Архивные и переданные файлы там же: Archive-* и переименованные .evtx',
@@ -31,9 +31,9 @@ export const m05: Module = {
           'Журнал живёт в формате ESE-подобного хранилища: повреждение чанка не убивает весь файл',
         ] },
         { type: 'code', title: 'Управление каналами через wevtutil', lang: 'cmd', code: 'wevtutil el\nwevtutil gl Security\nwevtutil qe Security "/q:*[System[(EventID=4624)]]" /f:text /c:5\nwevtutil epl Security C:\\Logs\\Security_backup.evtx' },
-        { type: 'sub', text: 'Retentionи очистка' },
-        { type: 'callout', variant: 'warn', title: '1102 и 104 — очистка каналов', text: 'Очистка журнала требует привилегий аудита. Появление Security 1102и System 104вне регламента — инцидент, а не «сервисное действие». После очистки файл не обнуляется физически: старые записи остаются в чанках, и их можно извлечь парсерами. Также проверяйте 6005/6006— перезапуск службы журнала.' },
-        { type: 'p', text: '**WEF** (Windows Event Forwarding)собирает события с клиентов на коллектор через WinRM:на источнике настраивается подписка, события доставляются в канал ForwardedEventsколлектора. WEFне создаёт новых событий на хосте и не снижает его безопасность, но даёт централизованное хранение, быструю доставку критичных IDи защиту от локальной очистки. Ограничения — объём трафика и требования к настройке.' },
+        { type: 'sub', text: 'Retention и очистка' },
+        { type: 'callout', variant: 'warn', title: '1102 и 104 — очистка каналов', text: 'Очистка журнала требует привилегий аудита. Появление Security 1102 и System 104 вне регламента — инцидент, а не «сервисное действие». После очистки файл не обнуляется физически: старые записи остаются в чанках, и их можно извлечь парсерами. Также проверяйте 6005/6006— перезапуск службы журнала.' },
+        { type: 'p', text: '**WEF** (Windows Event Forwarding) собирает события с клиентов на коллектор через WinRM:на источнике настраивается подписка, события доставляются в канал ForwardedEvents коллектора. WEF не создаёт новых событий на хосте и не снижает его безопасность, но даёт централизованное хранение, быструю доставку критичных ID и защиту от локальной очистки. Ограничения — объём трафика и требования к настройке.' },
       ],
     },
     {
@@ -41,7 +41,7 @@ export const m05: Module = {
       title: 'Аудит и Security-журнал',
       summary: 'Advanced Audit Policy, командная строка в 4688, Logon Types, SubStatus и SACL для 4663.',
       blocks: [
-        { type: 'p', text: 'Security-журнал наполняется только тем, что включено в **политике аудита**. По умолчанию клиентские Windowsпишут минимум; контроллеры домена — больше. Первый шаг любого detection engineering— привести аудит к стандарту.' },
+        { type: 'p', text: 'Security-журнал наполняется только тем, что включено в **политике аудита**. По умолчанию клиентские Windows пишут минимум; контроллеры домена — больше. Первый шаг любого detection engineering— привести аудит к стандарту.' },
         { type: 'sub', text: 'Advanced Audit Policy' },
         { type: 'list', items: [
           '**Logon/Logoff**: 4624, 4625, 4634, 4647, 4648, 4778, 4779 — фундамент всех расследований',
@@ -52,7 +52,7 @@ export const m05: Module = {
           '**Policy Change**: 4719, 4946, 4907 — изменения защитных настроек',
         ] },
         { type: 'code', title: 'Просмотр и включение категорий', lang: 'cmd', code: 'auditpol /get /category:*\nauditpol /set /subcategory:"Process Creation" /success:enable /failure:enable\nauditpol /set /subcategory:"File System" /success:enable /failure:enable' },
-        { type: 'p', text: 'Для командной строки в 4688включите GPO: Administrative Templates→ System→ Audit Process Creation→ **Include command line in process creation events**. Дублирующий ключ реестра: `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit\\ProcessCreationIncludeCmdLine_Enabled` = 1.Без этого 4688теряет главную ценность.' },
+        { type: 'p', text: 'Для командной строки в 4688 включите GPO: Administrative Templates→ System→ Audit Process Creation→ **Include command line in process creation events**. Дублирующий ключ реестра: `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit\\ProcessCreationIncludeCmdLine_Enabled` = 1.Без этого 4688 теряет главную ценность.' },
         { type: 'sub', text: 'Logon Types— карта источников входа' },
         { type: 'table', head: ['Type', 'Название', 'Типичный источник'], rows: [
           ['2', 'Interactive', 'Консольный вход на машину'],
@@ -63,10 +63,10 @@ export const m05: Module = {
           ['9', 'NewCredentials', '`runas /netonly` — клон токена с другими кредами'],
           ['10', 'RemoteInteractive', 'RDP-вход'],
         ] },
-        { type: 'p', text: 'В **4625** поле SubStatusточно расшифровывает отказ: 0xC0000064— пользователя не существует, 0xC000006A— неверный пароль, 0xC0000072— учётка отключена, 0xC0000234— заблокирована, 0xC0000071— пароль истёк. Это позволяет отличать спрей по несуществующим именам от брут-форса. В **4624** дополнительно смотрите Authentication Package (Negotiate/Kerberos/NTLM)и ElevatedToken.' },
-        { type: 'sub', text: 'SACLи 4663' },
-        { type: 'p', text: '4663возникает только там, где настроен **SACL** — системный ACLаудита. Политика может задавать SACLна системные объекты (Audit File System, Audit Registry),а точечные SACLставят на чувствительные пути: кусты SAM/SYSTEM,каталоги с секретами, ключи автозапуска. Без SACL Object Accessостаётся пустым — это самая частая причина «у нас нет 4663».' },
-        { type: 'callout', variant: 'tip', title: 'Правило шума', text: 'Включайте адресно: Process Creationи Logon/Logoffвезде, DS Changesна DC, Privilege Useтолько на серверах. Полный аудит «всего» убивает детект объёмом и скрывает реальные аномалии.' },
+        { type: 'p', text: 'В **4625** поле SubStatus точно расшифровывает отказ: 0xC0000064— пользователя не существует, 0xC000006A— неверный пароль, 0xC0000072— учётка отключена, 0xC0000234— заблокирована, 0xC0000071— пароль истёк. Это позволяет отличать спрей по несуществующим именам от брут-форса. В **4624** дополнительно смотрите Authentication Package (Negotiate/Kerberos/NTLM) и ElevatedToken.' },
+        { type: 'sub', text: 'SACL и 4663' },
+        { type: 'p', text: '4663 возникает только там, где настроен **SACL** — системный ACL аудита. Политика может задавать SACL на системные объекты (Audit File System, Audit Registry),а точечные SACL ставят на чувствительные пути: кусты SAM/SYSTEM,каталоги с секретами, ключи автозапуска. Без SACL Object Access остаётся пустым — это самая частая причина «у нас нет 4663».' },
+        { type: 'callout', variant: 'tip', title: 'Правило шума', text: 'Включайте адресно: Process Creation и Logon/Logoff везде, DS Changes на DC, Privilege Use только на серверах. Полный аудит «всего» убивает детект объёмом и скрывает реальные аномалии.' },
       ],
     },
     {
@@ -74,7 +74,7 @@ export const m05: Module = {
       title: 'ETW: конвейер телеметрии',
       summary: 'Provider, controller, consumer; kernel-провайдеры, Threat-Intelligence, AutoLogger и тампер.',
       blocks: [
-        { type: 'p', text: '**ETW** (Event Tracing for Windows)— низкоуровневый конвейер, из которого питаются почти все современные источники телеметрии, включая Sysmonи EDR.Ключевое свойство: события существуют в памяти и не пишутся на диск, пока сессия не подключена к потребителю. Значит, «отключить телеметрию» часто означает лишь вмешаться в сессию.' },
+        { type: 'p', text: '**ETW** (Event Tracing for Windows)— низкоуровневый конвейер, из которого питаются почти все современные источники телеметрии, включая Sysmon и EDR.Ключевое свойство: события существуют в памяти и не пишутся на диск, пока сессия не подключена к потребителю. Значит, «отключить телеметрию» часто означает лишь вмешаться в сессию.' },
         { type: 'cards', items: [
           { title: 'Provider', text: 'Источник событий: манифест-провайдеры компонентов и kernel-провайдеры. Публикуют события в сессию по GUID.' },
           { title: 'Controller', text: 'Управляет сессией: запускает, настраивает флаги провайдеров, останавливает. Классический инструмент — logman,программно — StartTrace.' },
@@ -89,9 +89,9 @@ export const m05: Module = {
           'Microsoft-Windows-DNS-Client — DNS-запросы процессов',
         ] },
         { type: 'code', title: 'Контроль сессий через logman', lang: 'cmd', code: 'logman query providers\nlogman create trace ProcTrace -p "Microsoft-Windows-Kernel-Process" 0x10 -o C:\\traces\\proc.etl -ets\nlogman stop ProcTrace -ets' },
-        { type: 'sub', text: 'Threat-Intelligenceи AutoLogger' },
-        { type: 'p', text: '**Microsoft-Windows-Threat-Intelligence** — защищённый kernel-провайдер, который видит инъекции, аллокации RWXи манипуляции с памятью. Доступ к нему требует подписанного Microsoftдрайвера и PPL-статуса — поэтому полноценный EDRневозможен без драйвера, а атакующий не может просто подписаться на TI-провайдер из user-mode.' },
-        { type: 'p', text: '**AutoLogger** запускает ETW-сессию при загрузке системы до входа пользователя. Конфигурации лежат в `HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger`; Sysmonиспользует именно AutoLogger— поэтому видит события с ранней стадии загрузки. Атакующие симметрично заводят собственные AutoLogger-сессии или выключают чужие, вырезая ключи из реестра.' },
+        { type: 'sub', text: 'Threat-Intelligence и AutoLogger' },
+        { type: 'p', text: '**Microsoft-Windows-Threat-Intelligence** — защищённый kernel-провайдер, который видит инъекции, аллокации RWX и манипуляции с памятью. Доступ к нему требует подписанного Microsoft драйвера и PPL-статуса — поэтому полноценный EDR невозможен без драйвера, а атакующий не может просто подписаться на TI-провайдер из user-mode.' },
+        { type: 'p', text: '**AutoLogger** запускает ETW-сессию при загрузке системы до входа пользователя. Конфигурации лежат в `HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger`; Sysmon использует именно AutoLogger— поэтому видит события с ранней стадии загрузки. Атакующие симметрично заводят собственные AutoLogger-сессии или выключают чужие, вырезая ключи из реестра.' },
         { type: 'sub', text: 'Тампер ETW' },
         { type: 'list', items: [
           '`logman stop` или программная остановка сессии — требует прав, но мгновенно глушит потребителя',
@@ -99,7 +99,7 @@ export const m05: Module = {
           'Отключение AutoLogger-ключей и выгрузка провайдеров',
           'Работа в процессе, у которого провайдеры сняты манифестом (unregister)',
         ] },
-        { type: 'callout', variant: 'danger', title: 'Детект тампера', text: 'Падение потока событий Sysmon(пары 4/255),неожиданные изменения в Autologger-ветке реестра (Sysmon 13),вызовы патча EtwEventWriteвидны через Sysmon 10по CallTraceна ntdll.Мониторинг «пульса» телеметрии обязателен: молчащий хост — тоже алерт.' },
+        { type: 'callout', variant: 'danger', title: 'Детект тампера', text: 'Падение потока событий Sysmon(пары 4/255),неожиданные изменения в Autologger-ветке реестра (Sysmon 13),вызовы патча EtwEventWrite видны через Sysmon 10 по CallTrace на ntdll.Мониторинг «пульса» телеметрии обязателен: молчащий хост — тоже алерт.' },
       ],
     },
     {
@@ -107,7 +107,7 @@ export const m05: Module = {
       title: 'PowerShell-логирование',
       summary: '400/600/800 против 4100-4106, Transcription, включение через GPO и детект обходов.',
       blocks: [
-        { type: 'p', text: 'PowerShellпишет в несколько журналов. **Windows PowerShell** (legacy)содержит 400/600/800;**PowerShellCore/Operational** (PS7)и новый Windows PowerShell 5.1 Operationalпишут 4100-4106.Практическую ценность решают три политики: Module Logging, Script Block Logging, Transcription.' },
+        { type: 'p', text: 'PowerShell пишет в несколько журналов. **Windows PowerShell** (legacy) содержит 400/600/800;**PowerShellCore/Operational** (PS7) и новый Windows PowerShell 5.1 Operational пишут 4100-4106.Практическую ценность решают три политики: Module Logging, Script Block Logging, Transcription.' },
         { type: 'table', head: ['Событие', 'Что даёт', 'Условие'], rows: [
           ['400/600', 'Старт и остановка движка, версия, хост', 'Всегда, legacy-канал'],
           ['800', 'Детали выполнения в старом формате', 'Module Logging'],
@@ -124,7 +124,7 @@ export const m05: Module = {
         ] },
         { type: 'code', title: 'Ключи политик PowerShell', lang: 'reg', code: 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging\\EnableModuleLogging = 1\nHKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging\\ModuleNames = *\nHKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging\\EnableScriptBlockLogging = 1\nHKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription\\EnableTranscripting = 1' },
         { type: 'sub', text: 'Transcription' },
-        { type: 'p', text: 'Transcriptпишет каждую команду и её вывод в текстовый файл: заголовок с пользователем и хостом, далее стенограмма, в конце футер. По умолчанию файл лежит в Documentsпользователя, при GPO— в заданном каталоге. Для расследования это единственный источник, где видно и **что выполнили**, и **что вернулось**.' },
+        { type: 'p', text: 'Transcript пишет каждую команду и её вывод в текстовый файл: заголовок с пользователем и хостом, далее стенограмма, в конце футер. По умолчанию файл лежит в Documents пользователя, при GPO— в заданном каталоге. Для расследования это единственный источник, где видно и **что выполнили**, и **что вернулось**.' },
         { type: 'sub', text: 'Обходы и их детект' },
         { type: 'table', head: ['Обход', 'Механика', 'Детект'], rows: [
           ['Downgrade до PSv2', 'powershell.exe -version 2: нет 4104', 'Событие 400 с EngineVersion 2.0'],
@@ -132,7 +132,7 @@ export const m05: Module = {
           ['Отключение логов', 'правка политик в реестре или память процесса', 'Sysmon 13 на ветку Policies\\Microsoft\\Windows\\PowerShell'],
           ['Удаление журнала', 'очистка канала после работы', '1102/104 и анализ slack space .evtx'],
         ] },
-        { type: 'callout', variant: 'tip', title: 'Защита глубже логов', text: 'Логи фиксируют, но не останавливают. Дополняйте их **Constrained Language Mode**, AppLockerна консоли PowerShellи JEAдля админ-задач: тогда даже обход телеметрии не даст исполнить произвольный код.' },
+        { type: 'callout', variant: 'tip', title: 'Защита глубже логов', text: 'Логи фиксируют, но не останавливают. Дополняйте их **Constrained Language Mode**, AppLocker на консоли PowerShell и JEA для админ-задач: тогда даже обход телеметрии не даст исполнить произвольный код.' },
       ],
     },
     {
@@ -140,7 +140,7 @@ export const m05: Module = {
       title: 'Форензика .evtx: парсинг и охота',
       summary: 'python-evtx, EvtxECmd, Chainsaw, Hayabusa и готовые рецепты охоты по каналам.',
       blocks: [
-        { type: 'p', text: '.evtxпарсится офлайн — работайте только с копиями: снимайте всю папку `C:\\Windows\\System32\\winevt\\Logs` вместе с Archive-*.Правило форензики: оригиналы монтируете read-only,анализ ведёте на дубликатах, хэшируете всё.' },
+        { type: 'p', text: '.evtx парсится офлайн — работайте только с копиями: снимайте всю папку `C:\\Windows\\System32\\winevt\\Logs` вместе с Archive-*.Правило форензики: оригиналы монтируете read-only,анализ ведёте на дубликатах, хэшируете всё.' },
         { type: 'list', items: [
           '**python-evtx** — библиотека и evtx_dump: гибкий скриптовый парсинг binary XML',
           '**EvtxECmd** (Eric Zimmerman) — точный разбор в CSV/JSON с маппингом полей',
@@ -154,8 +154,8 @@ export const m05: Module = {
         { type: 'code', title: 'Брут-форс: топ целей по 4625', lang: 'powershell', code: 'Import-Csv C:\\out\\sec.csv | Where-Object { $_.EventID -eq 4625 } |\n  Group-Object TargetUserName, IpAddress | Sort-Object Count -Descending |\n  Select-Object -First 10 Count, Name' },
         { type: 'code', title: 'Lateral movement: сетевые входы', lang: 'powershell', code: 'Import-Csv C:\\out\\sec.csv | Where-Object { $_.EventID -eq 4624 -and $_.LogonType -eq 3 } |\n  Group-Object TargetUserName, WorkstationName | Sort-Object Count -Descending |\n  Select-Object -First 15 Count, Name' },
         { type: 'code', title: 'Закрепление: службы, задачи, реестр, WMI', lang: 'powershell', code: 'Import-Csv C:\\out\\all.csv | Where-Object { ($_.EventID -in @(7045, 4697, 4698, 4702)) -or ($_.EventID -in @(13, 19, 21) -and $_.Channel -match "Sysmon") } |\n  Sort-Object TimeCreated | Select-Object TimeCreated, EventID, Hostname, Details' },
-        { type: 'callout', variant: 'warn', title: 'Часовые пояса', text: 'В .evtxвремя хранится в UTC (FILETIME). EvtxECmdотдаёт UTC,а Get-WinEvent— локальное время машины анализа. Смешение таймзон — типовая ошибка при построении timeline;приводите всё к UTCи помечайте источник.' },
-        { type: 'p', text: 'Финальный шаг — склеить каналы в единый timelineи искать каскады: 4624 Type 3→ 5145→ 4688→ 7045/4698→ 1102.Каждый переход — смена стадии атаки; аномалия на стыке каналов надёжнее, чем одиночное событие.' },
+        { type: 'callout', variant: 'warn', title: 'Часовые пояса', text: 'В .evtx время хранится в UTC (FILETIME). EvtxECmd отдаёт UTC,а Get-WinEvent— локальное время машины анализа. Смешение таймзон — типовая ошибка при построении timeline;приводите всё к UTC и помечайте источник.' },
+        { type: 'p', text: 'Финальный шаг — склеить каналы в единый timeline и искать каскады: 4624 Type 3→ 5145→ 4688→ 7045/4698→ 1102.Каждый переход — смена стадии атаки; аномалия на стыке каналов надёжнее, чем одиночное событие.' },
       ],
     },
     {
@@ -163,9 +163,9 @@ export const m05: Module = {
       title: 'ETW изнутри: провайдеры и каналы',
       summary: 'logman query providers, keyword-маски, сессия на несколько провайдеров, tracerpt по .etl, издатели против провайдеров, разведка живых сессий.',
       blocks: [
-        { type: 'p', text: 'ch3показал схему ETW:провайдер публикует события в сессию, controllerуправляет сессией, consumerпишет их в .etl.Здесь — практика этого конвейера: как перечислить всех провайдеров, собрать сессию сразу на несколько источников, прочитать .etlштатным tracerptи не остаться с пустым файлом. Навык нужен в двух ролях: охота (нужного источника нет в evtx— включаем провайдера руками) и реагирование (краткосрочный сбор на живом хосте, когда Sysmonотсутствует).' },
+        { type: 'p', text: 'ch3 показал схему ETW:провайдер публикует события в сессию, controller управляет сессией, consumer пишет их в .etl.Здесь — практика этого конвейера: как перечислить всех провайдеров, собрать сессию сразу на несколько источников, прочитать .etl штатным tracerpt и не остаться с пустым файлом. Навык нужен в двух ролях: охота (нужного источника нет в evtx— включаем провайдера руками) и реагирование (краткосрочный сбор на живом хосте, когда Sysmon отсутствует).' },
         { type: 'sub', text: 'Полный каталог провайдеров' },
-        { type: 'p', text: 'logman query providersпечатает всех зарегистрированных ETW-провайдеров с GUID— их больше тысячи. GUID— единственный устойчивый ключ провайдера: в XML-фрагменте .etlсобытия ссылаются именно на GUID,а не на имя (имя может отсутствовать, если на машине разбора нет манифеста). Через GUIDищут документацию: какой keywordвключает какую группу событий.' },
+        { type: 'p', text: 'logman query providers печатает всех зарегистрированных ETW-провайдеров с GUID— их больше тысячи. GUID— единственный устойчивый ключ провайдера: в XML-фрагменте .etl события ссылаются именно на GUID,а не на имя ( имя может отсутствовать, если на машине разбора нет манифеста). Через GUID ищут документацию: какой keyword включает какую группу событий.' },
         { type: 'code', title: 'logman query providers: список и детали', lang: 'cmd', code: `:: Полный список (порядка 1200 строк): имя + GUID
 logman query providers
 

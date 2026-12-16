@@ -19,7 +19,7 @@ export const r05: Module = {
       summary: 'Мост Java→C, служебная шапка из двух аргументов, таблица функций JNIEnv и главный навык — расшифровка vtable-вызовов по смещению.',
       blocks: [
         { type: 'callout', variant: 'info', text: '**Пошаговая лаба по этой главе (команды, адреса, контрольные точки): `laby-1-2-3.md` → ЛАБА 1.** Таски главы: #116 (libnative-lib.so, hard)и #226 (libneurocore.so).Материал: распакованные lib/arm64-v8a/*.so.' },
-        { type: 'p', text: 'Открываешь APK-таску, в jadxвидишь `public native String processInput(Stringinput)` — и тела метода нет. Реализация лежит в нативной библиотеке `libnative-lib.so`, которую Javaзагрузила командой `System.loadLibrary("native-lib")`. Мост между Javaи Cназывается **JNI** (Java Native Interface),и вся глава про то, как этот мост читать: что происходит при вызове, как узнавать функции, которые нативка дёргает «в сторону Java»,и где искать сам алгоритм.' },
+        { type: 'p', text: 'Открываешь APK-таску, в jadx видишь `public native String processInput(Stringinput)` — и тела метода нет. Реализация лежит в нативной библиотеке `libnative-lib.so`, которую Java загрузила командой `System.loadLibrary("native-lib")`. Мост между Java и C называется **JNI** (Java Native Interface),и вся глава про то, как этот мост читать: что происходит при вызове, как узнавать функции, которые нативка дёргает «в сторону Java»,и где искать сам алгоритм.' },
         { type: 'sub', text: 'Мост по шагам: откуда берётся «каша» аргументов' },
         { type: 'list', ordered: true, items: [
           'Java-код объявляет метод словом `native` — тела у него нет, оно в .so.',
