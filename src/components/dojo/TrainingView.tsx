@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ModuleIcon } from './ModuleIcon';
 import { QuizRunner, TaskList } from './ModuleView';
+import { CryptoTaskCard } from './CryptoTaskCard';
 import { modules, quizzes, flashcards, flashcardGroups, tasks } from '@/lib/registry';
 import { useDojoStore } from '@/lib/store';
 import type { View } from '@/lib/views';

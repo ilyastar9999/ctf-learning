@@ -2,9 +2,12 @@
 
 import { ShieldHalf } from 'lucide-react';
 import { modules } from '@/lib/registry';
+import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/data/types';
 import { useDojoStore } from '@/lib/store';
 import { ModuleIcon } from './ModuleIcon';
 import type { ExplorerTab, View } from '@/lib/views';
+
+const CATEGORY_ORDER_IDS = CATEGORY_ORDER;
 
 function NavLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -31,6 +34,9 @@ export function Sidebar({
     }`;
 
   const isActiveModule = (id: string) => view.kind === 'module' && view.moduleId === id;
+
+  const byCategory = (cat: (typeof CATEGORY_ORDER_IDS)[number]) =>
+    modules.filter((m) => (m.category ?? 'windows') === cat);
 
   const explorerItems: { tab: ExplorerTab; label: string }[] = [
     { tab: 'events', label: 'Журналы событий' },
@@ -63,7 +69,12 @@ export function Sidebar({
 
       <NavLabel>Модули · {modules.length}</NavLabel>
       <div className="px-3 space-y-0.5">
-        {modules.map((m) => {
+        {CATEGORY_ORDER_IDS.map((cat) => (
+          <div key={cat}>
+            <p className="pt-3 pb-1 text-[10.5px] font-bold uppercase tracking-wider text-primary/70">
+              {CATEGORY_LABELS[cat]}
+            </p>
+            {byCategory(cat).map((m) => {
           const done = m.chapters.filter((c) => chaptersRead.includes(c.id)).length;
           const quiz = quizScores[m.id];
           return (
@@ -80,7 +91,9 @@ export function Sidebar({
               </span>
             </button>
           );
-        })}
+            })}
+          </div>
+        ))}
       </div>
 
       <NavLabel>База данных</NavLabel>

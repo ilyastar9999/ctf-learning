@@ -28,6 +28,7 @@ import {
 } from '@/lib/registry';
 import { useDojoStore } from '@/lib/store';
 import { ModuleIcon } from './ModuleIcon';
+import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/data/types';
 import type { View } from '@/lib/views';
 
 function Stat({ value, label }: { value: number | string; label: string }) {
@@ -176,8 +177,13 @@ export function HomeView({ onNavigate }: { onNavigate: (v: View) => void }) {
         <p className="text-sm text-muted-foreground mb-4">
           Каждый модуль: главы теории + тест + практические задания
         </p>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {modules.map((m, i) => {
+        {CATEGORY_ORDER.map((cat) => (
+        <div key={cat} className="mb-6">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-primary/80 mb-3">
+            {CATEGORY_LABELS[cat]} · {modules.filter((m) => (m.category ?? 'windows') === cat).length}
+          </h3>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {modules.filter((m) => (m.category ?? 'windows') === cat).map((m, i) => {
             const done = m.chapters.filter((c) => chaptersRead.includes(c.id)).length;
             const mpct = m.chapters.length ? (done / m.chapters.length) * 100 : 0;
             const quiz = quizScores[m.id];
@@ -225,10 +231,12 @@ export function HomeView({ onNavigate }: { onNavigate: (v: View) => void }) {
                     ) : null}
                   </CardFooter>
                 </Card>
-              </motion.div>
-            );
-          })}
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
+        ))}
       </section>
 
       {/* КАК ПОЛЬЗОВАТЬСЯ */}

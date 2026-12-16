@@ -19,6 +19,9 @@ import { Label } from '@/components/ui/label';
 import { ChapterBody } from './ChapterBody';
 import { renderInline } from './inline';
 import { ModuleIcon } from './ModuleIcon';
+import { CryptoTaskCard } from './CryptoTaskCard';
+import { DuckerzTaskCard } from './DuckerzTaskCard';
+import type { PracticeTask } from '@/data/types';
 import { moduleById, quizzes, tasks } from '@/lib/registry';
 import { useDojoStore } from '@/lib/store';
 import type { View } from '@/lib/views';
@@ -180,59 +183,96 @@ export function TaskList({ moduleId }: { moduleId: string }) {
   }
   return (
     <div className="space-y-4">
-      {list.map((t) => {
-        const done = tasksDone.includes(t.id);
-        return (
-          <div
+      {list.map((t) =>
+        t.crypto ? (
+          <CryptoTaskCard
             key={t.id}
-            className={`rounded-xl border p-4 md:p-5 transition-colors ${
-              done ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
-            }`}
+            task={t}
+            done={tasksDone.includes(t.id)}
+            onToggle={() => toggleTask(t.id)}
+          />
+        ) : t.duckerz ? (
+          <DuckerzTaskCard
+            key={t.id}
+            task={t}
+            done={tasksDone.includes(t.id)}
+            onToggle={() => toggleTask(t.id)}
+          />
+        ) : (
+          <PlainTaskCard
+            key={t.id}
+            task={t}
+            done={tasksDone.includes(t.id)}
+            onToggle={() => toggleTask(t.id)}
+          />
+        ),
+      )}
+    </div>
+  );
+}
+
+function PlainTaskCard({
+  task,
+  done,
+  onToggle,
+}: {
+  task: PracticeTask;
+  done: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div
+      className={`rounded-xl border p-4 md:p-5 transition-colors ${
+        done ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        <Checkbox
+          id={`task-${task.id}`}
+          checked={done}
+          onCheckedChange={onToggle}
+          className="mt-1"
+          aria-label={`Отметить задание: ${task.title}`}
+        />
+        <div className="flex-1">
+          <label
+            htmlFor={`task-${task.id}`}
+            className="flex flex-wrap items-center gap-2 cursor-pointer"
           >
-            <div className="flex items-start gap-3">
-              <Checkbox
-                id={`task-${t.id}`}
-                checked={done}
-                onCheckedChange={() => toggleTask(t.id)}
-                className="mt-1"
-                aria-label={`Отметить задание: ${t.title}`}
-              />
-              <div className="flex-1">
-                <label
-                  htmlFor={`task-${t.id}`}
-                  className="flex flex-wrap items-center gap-2 cursor-pointer"
-                >
-                  <span className="font-semibold text-sm">{t.title}</span>
-                  <DifficultyBadge d={t.difficulty} />
-                </label>
-                <p className="text-sm text-muted-foreground mt-2 leading-6">{t.brief}</p>
+            <span className="font-semibold text-sm">{task.title}</span>
+            <DifficultyBadge d={task.difficulty} />
+          </label>
+          <p className="text-sm text-muted-foreground mt-2 leading-6">
+            {renderInline(task.brief)}
+          </p>
 
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mt-3 mb-1.5">
-                  Шаги
-                </p>
-                <ol className="list-decimal ml-5 space-y-1 text-sm leading-6 text-foreground/85">
-                  {t.steps.map((s, i) => (
-                    <li key={i}>{s}</li>
-                  ))}
-                </ol>
+          {task.steps.length > 0 && (
+            <>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mt-3 mb-1.5">
+                Шаги
+              </p>
+              <ol className="list-decimal ml-5 space-y-1 text-sm leading-6 text-foreground/85">
+                {task.steps.map((s, i) => (
+                  <li key={i}>{renderInline(s)}</li>
+                ))}
+              </ol>
+            </>
+          )}
 
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  {t.tools.map((tool) => (
-                    <Badge key={tool} variant="secondary" className="text-[10px]">
-                      {tool}
-                    </Badge>
-                  ))}
-                </div>
-
-                <p className="mt-3 text-sm rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-accent-foreground leading-6">
-                  <span className="font-semibold">Готово, когда: </span>
-                  {t.check}
-                </p>
-              </div>
-            </div>
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {task.tools.map((tool) => (
+              <Badge key={tool} variant="secondary" className="text-[10px]">
+                {tool}
+              </Badge>
+            ))}
           </div>
-        );
-      })}
+
+          <p className="mt-3 text-sm rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-accent-foreground leading-6">
+            <span className="font-semibold">Готово, когда: </span>
+            {renderInline(task.check)}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

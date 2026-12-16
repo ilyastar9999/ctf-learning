@@ -1,4 +1,4 @@
-import type { Module } from '@/data/types';
+import type { Module, QuizQuestion } from '@/data/types';
 import { modules } from '@/data/modules';
 import { events } from '@/data/events';
 import { apis } from '@/data/apis';
@@ -8,9 +8,25 @@ import { adtechniques } from '@/data/adtechniques';
 import { tools } from '@/data/tools';
 import { glossary } from '@/data/glossary';
 import { flashcards } from '@/data/flashcards';
-import { tasks } from '@/data/tasks';
-import { quizzes } from '@/data/quizzes';
+import { tasks as winTasks } from '@/data/tasks';
+import { cryptoTasks } from '@/data/crypto-tasks';
+import { cryptoExtraTasks } from '@/data/crypto-tasks-extra';
+import { elgamalTasks } from '@/data/elgamal-tasks';
+import { duckerzTasks } from '@/data/duckerz-tasks';
+import { extraPracticeTasks } from '@/data/practice-extra';
+import { quizzes as winQuizzes } from '@/data/quizzes';
+import { cryptoQuizzes } from '@/data/crypto-quizzes';
+import { reverseQuizzes } from '@/data/reverse-quizzes';
 import { roadmap } from '@/data/roadmap';
+
+/** Все задания: Windows-практики + крипто-задачи (warmup + main + extra). */
+const tasks = [...winTasks, ...cryptoTasks, ...cryptoExtraTasks, ...elgamalTasks, ...duckerzTasks, ...extraPracticeTasks];
+/** Все тесты: m-модули + c-модули. */
+const quizzes: Record<string, QuizQuestion[]> = {
+  ...winQuizzes,
+  ...cryptoQuizzes,
+  ...reverseQuizzes,
+};
 
 export {
   modules,

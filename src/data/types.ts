@@ -9,9 +9,10 @@ export type Block =
   | { type: 'sub'; text: string }
   | { type: 'list'; items: string[]; ordered?: boolean }
   | { type: 'table'; head: string[]; rows: string[][] }
-  | { type: 'code'; title?: string; lang?: string; code: string }
+  | { type: 'code'; title?: string; lang?: string; code: string; runnable?: boolean }
   | { type: 'callout'; variant: 'info' | 'warn' | 'danger' | 'tip'; title?: string; text: string }
-  | { type: 'cards'; items: { title: string; text: string }[] };
+  | { type: 'cards'; items: { title: string; text: string }[] }
+  | { type: 'image'; src: string; caption?: string };
 
 /** Глава модуля. Инлайн-разметка в text: **жирный** и `code`. */
 export interface Chapter {
@@ -27,8 +28,20 @@ export interface Module {
   title: string;
   tagline: string;
   icon: string;
+  /** Категория для группировки в интерфейсе. */
+  category: 'windows' | 'crypto' | 'reverse' | 'forensics';
   chapters: Chapter[];
 }
+
+/** Подписи категорий (порядок важен — так они идут в сайдбаре). */
+export const CATEGORY_LABELS: Record<Module['category'], string> = {
+  windows: 'Windows и Active Directory',
+  crypto: 'Криптография',
+  reverse: 'Реверс-инжиниринг',
+  forensics: 'Форензика',
+};
+
+export const CATEGORY_ORDER: Module['category'][] = ['windows', 'crypto', 'reverse', 'forensics'];
 
 /** Запись в каталоге журналов событий. */
 export interface EventEntry {
@@ -115,6 +128,29 @@ export interface PracticeTask {
   steps: string[];
   tools: string[];
   check: string;
+  /** Интерактивная крипто-задача (Pyodide): материал, подсказки, флаг, решение. */
+  crypto?: {
+    kind: 'warmup' | 'main';
+    givenTitle: string;
+    given: string;
+    hints: string[];
+    flag: string;
+    solution: string;
+    /** Идея атаки: почему это работает (рендерится перед кодом решения). */
+    attackIdea?: string;
+    starter?: string;
+  };
+  /** Задача-тренажёр с duckerz.ru (файлы в ico-prep/duckerz/files/<id>/). */
+  duckerz?: {
+    taskId: number;
+    category: string;
+    level: string;
+    filesDir: string;
+    skill: string;
+    sd: string;
+    flag?: string;
+    open?: boolean;
+  };
 }
 
 /** Стадия пути обучения. */

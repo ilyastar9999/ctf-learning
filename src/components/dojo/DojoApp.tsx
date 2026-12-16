@@ -57,7 +57,7 @@ export function DojoApp() {
           <footer className="mt-auto border-t border-border">
             <div className="mx-auto max-w-6xl px-4 md:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <p>
-                Windows Dojo — тренировочная платформа по Windows Forensics &amp; RE.
+                CTF Learning Club — тренировочная платформа: Windows &amp; AD, криптография, реверс, форензика.
               </p>
               <p>
                 Только для легального обучения и авторизованных расследований.

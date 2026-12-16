@@ -15,18 +15,17 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Windows Dojo — Windows Forensics & RE",
+  title: "CTF Learning Club — Windows Forensics, RE & Crypto",
   description:
-    "Интерактивное додзё по Windows-форензике и реверсу: WinAPI, структуры ядра, журналы событий, Sysmon, память, Active Directory, лаборатория.",
+    "Интерактивное додзё: Windows-форензика и реверс (WinAPI, Sysmon, память, AD) + криптография для CTF: кодировки, классика, симметрика, DH, RSA, Web — с живыми задачами.",
   keywords: [
     "Windows forensics",
     "reverse engineering",
     "DFIR",
-    "Sysmon",
-    "ETW",
-    "Active Directory",
-    "Volatility",
-    "малварь",
+    "cryptography CTF",
+    "RSA",
+    "Diffie-Hellman",
+    "JWT",
   ],
 };
 

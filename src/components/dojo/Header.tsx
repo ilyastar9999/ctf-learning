@@ -98,10 +98,10 @@ export function Header({
           </div>
           <div className="text-left">
             <p className="text-sm font-bold leading-tight dojo-glow text-primary">
-              Windows Dojo
+              CTF Learning Club
             </p>
             <p className="text-[10px] text-muted-foreground leading-tight">
-              Forensics · Reverse · Detection
+              Forensics · Reverse · Crypto
             </p>
           </div>
         </button>
@@ -116,7 +116,7 @@ export function Header({
           aria-label="Глобальный поиск"
         >
           <Search className="h-4 w-4" />
-          <span className="hidden md:inline">Поиск по додзё…</span>
+          <span className="hidden md:inline">Поиск по клубу…</span>
           <kbd className="mono-code ml-auto hidden md:inline-flex h-5 items-center rounded border border-border bg-muted px-1.5 text-[10px] text-muted-foreground">
             Ctrl K
           </kbd>

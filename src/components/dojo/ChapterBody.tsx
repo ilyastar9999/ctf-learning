@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { renderInline } from './inline';
+import { PyRunner } from './PyRunner';
 import type { Block } from '@/data/types';
 
 function Callout({
@@ -150,10 +151,32 @@ export function ChapterBody({ blocks }: { blocks: Block[] }) {
                 <pre className="mono-code text-[13px] leading-6 overflow-x-auto p-4 text-emerald-100/90 whitespace-pre">
                   {b.code}
                 </pre>
+                {b.runnable ? (
+                  <div className="px-4 pb-3">
+                    <PyRunner code={b.code} />
+                  </div>
+                ) : null}
               </div>
             );
           case 'callout':
             return <Callout key={i} variant={b.variant} title={b.title} text={b.text} />;
+          case 'image':
+            return (
+              <figure key={i} className="my-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={b.src}
+                  alt={b.caption ?? 'иллюстрация'}
+                  className="rounded-lg border border-border w-full"
+                  loading="lazy"
+                />
+                {b.caption ? (
+                  <figcaption className="text-xs text-muted-foreground mt-1.5 text-center">
+                    {renderInline(b.caption)}
+                  </figcaption>
+                ) : null}
+              </figure>
+            );
           case 'cards':
             return (
               <div key={i} className="grid gap-3 sm:grid-cols-2">
