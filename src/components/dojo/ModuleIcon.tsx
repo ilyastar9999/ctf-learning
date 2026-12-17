@@ -18,6 +18,12 @@ import {
   Fingerprint,
   SquareTerminal,
   FileStack,
+  Binary,
+  Crosshair,
+  Shield,
+  Layers,
+  Bomb,
+  Boxes,
   LucideIcon,
 } from 'lucide-react';
 
@@ -39,6 +45,12 @@ const MAP: Record<string, LucideIcon> = {
   Fingerprint,
   SquareTerminal,
   FileStack,
+  Binary,
+  Crosshair,
+  Shield,
+  Layers,
+  Bomb,
+  Boxes,
 };
 
 export function ModuleIcon({ name, className }: { name: string; className?: string }) {

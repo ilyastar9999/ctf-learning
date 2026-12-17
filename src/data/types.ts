@@ -29,7 +29,7 @@ export interface Module {
   tagline: string;
   icon: string;
   /** Категория для группировки в интерфейсе. */
-  category: 'windows' | 'crypto' | 'reverse' | 'forensics';
+  category: 'windows' | 'crypto' | 'reverse' | 'forensics' | 'pwn';
   chapters: Chapter[];
 }
 
@@ -39,9 +39,10 @@ export const CATEGORY_LABELS: Record<Module['category'], string> = {
   crypto: 'Криптография',
   reverse: 'Реверс-инжиниринг',
   forensics: 'Форензика',
+  pwn: 'Pwn',
 };
 
-export const CATEGORY_ORDER: Module['category'][] = ['windows', 'crypto', 'reverse', 'forensics'];
+export const CATEGORY_ORDER: Module['category'][] = ['windows', 'crypto', 'reverse', 'pwn', 'forensics'];
 
 /** Запись в каталоге журналов событий. */
 export interface EventEntry {

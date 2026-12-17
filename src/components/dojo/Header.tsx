@@ -101,7 +101,7 @@ export function Header({
               CTF Learning Club
             </p>
             <p className="text-[10px] text-muted-foreground leading-tight">
-              Forensics · Reverse · Crypto
+              Pwn · Reverse · Crypto · Forensics
             </p>
           </div>
         </button>

@@ -17,15 +17,17 @@ import { extraPracticeTasks } from '@/data/practice-extra';
 import { quizzes as winQuizzes } from '@/data/quizzes';
 import { cryptoQuizzes } from '@/data/crypto-quizzes';
 import { reverseQuizzes } from '@/data/reverse-quizzes';
+import { pwnQuizzes } from '@/data/pwn-quizzes';
 import { roadmap } from '@/data/roadmap';
 
 /** Все задания: Windows-практики + крипто-задачи (warmup + main + extra). */
 const tasks = [...winTasks, ...cryptoTasks, ...cryptoExtraTasks, ...elgamalTasks, ...duckerzTasks, ...extraPracticeTasks];
-/** Все тесты: m-модули + c-модули. */
+/** Все тесты: m-модули + c-модули + r-модули + p-модули. */
 const quizzes: Record<string, QuizQuestion[]> = {
   ...winQuizzes,
   ...cryptoQuizzes,
   ...reverseQuizzes,
+  ...pwnQuizzes,
 };
 
 export {

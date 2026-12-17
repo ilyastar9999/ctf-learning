@@ -82,11 +82,12 @@ export function HomeView({ onNavigate }: { onNavigate: (v: View) => void }) {
             <span className="text-primary dojo-glow">Club</span>
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted-foreground">
-            Четыре категории, один клуб: Windows и Active Directory (ядро, API, PE,
+            Пять категорий, один клуб: Windows и Active Directory (ядро, API, PE,
             телеметрия, война домена, полигон), криптография (от XOR до RSA и сетей
             Фестеля — каждая формула с выводом и исполняемым примером), реверс-инжиниринг
-            (статика, динамика, анти-отладка, инсталляторы и PyInstaller, JNI) и
-            форензика (артефакты ФС и реестра, память, MFT/USN, таймлайн, TSK).
+            (статика, динамика, анти-отладка, инсталляторы и PyInstaller, JNI), pwn
+            (от кадра стека до канареек, ROP, format string и кучи — на задачах pwn-сезона
+            spbctf.ru) и форензика (артефакты ФС и реестра, память, MFT/USN, таймлайн, TSK).
             Теория с примерами, тесты и практические задания — в одном месте.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

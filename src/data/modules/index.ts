@@ -18,6 +18,7 @@ import { m16 } from './m16';
 import { m17 } from './m17';
 import { cryptoModules } from './crypto';
 import { reverseModules } from './reverse';
+import { pwnModules } from './pwn';
 
 export const modules: Module[] = [
   m01,
@@ -39,6 +40,7 @@ export const modules: Module[] = [
   m17,
   ...cryptoModules,
   ...reverseModules,
+  ...pwnModules,
 ];
 
 export const moduleById = (id: string): Module | undefined =>
