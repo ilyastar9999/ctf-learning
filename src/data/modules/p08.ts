@@ -97,10 +97,10 @@ for n, raw in slots.items():
     val = struct.unpack("<Q", raw.ljust(8, b"\\x00"))[0]
     print(f"  %{n}$ = {raw!r} = {val:#x}")
 # io.sendline(payload) -> printf печатает флаг из .bss
-#   spbctf{8a157ece7dfe23b65a435ba2abb390fe48f7ce39}` },
+#   spbctf{REDACTED}` },
         { type: 'p', text: 'Прогони и проверь глазами: `%8$` — ровно qword с адресом `0x4040a0`, значит `%8$s` печатает байты секрета. Две типовые ошибки, которые отсекаются такой проверкой: адрес положили не на границу qword-а (разрыв между слотами — см. callout выше) и перепутали направление счёта — `%6$` это **ниже** буфера, а не выше, если буфер лежит дальше от верхушки стека.' },
         { type: 'p', text: 'Вариации темы из задач сезона: AR1 (11681) — секрет читается вообще без буфера: `printf("Your data: %s", value)`, а value — фиксированная .bss-адрес non-PIE бинаря, флаг в формате «hex-число». glo (11690) — двухслотовый вариант: `snprintf` собирает формат из нашего имени, а указатель лежит в соседнем поле password: `name=%38$s`, `password=p64(адрес_флага)` — `%38$` указывает ровно на password. Общий принцип один: **указатель на цель должен лежать в qword-е, чей номер ты знаешь**.' },
-        { type: 'callout', variant: 'tip', title: 'secret_v2 (11642): лик без записи', text: 'Если `%n` запрещён (фильтр символа `n` в вводе — частая защита), запись мертва, но чтение живо: `%s`/`%p` по-прежнему работают, и флаг из .bss достаётся чистым ликом: spbctf{961bbb6be9eb212fe5a7b41ad95182b5}. Вывод: при фильтре сначала раздели «что мне нужно — читать или писать», часто для цели хватает чтения.' },
+        { type: 'callout', variant: 'tip', title: 'secret_v2 (11642): лик без записи', text: 'Если `%n` запрещён (фильтр символа `n` в вводе — частая защита), запись мертва, но чтение живо: `%s`/`%p` по-прежнему работают, и флаг из .bss достаётся чистым ликом: spbctf{REDACTED}. Вывод: при фильтре сначала раздели «что мне нужно — читать или писать», часто для цели хватает чтения.' },
       ],
     },
     {
@@ -168,7 +168,7 @@ payload = fmt.ljust(32, b"\\x00") + p64(0x404048) + p64(0x40404a)
 assert b"\\n" not in payload
 io.send(payload)                          # printf печатает ~65 тыс. байтов и пишет
 # -> exit() теперь = main(): программа перезапускается, у нас постоянный примитив
-#   spbctf{e55eae48905b1fed6d37971bec5f4361}` },
+#   spbctf{REDACTED}` },
       ],
     },
     {
@@ -177,24 +177,24 @@ io.send(payload)                          # printf печатает ~65 тыс. 
       summary: 'Легальный API «value+address», знаковые индексы, хуки через offset-API; FORTIFY/Full RELRO; порядок работы с format-string задачей.',
       blocks: [
         { type: 'sub', text: 'www1 (11683) → www2 (11656): одна запись, всё сложнее адрес' },
-        { type: 'p', text: 'WWW (write-what-where) — то же «запиши что-куда», но через **легальный API** программы: промпт сам просит value и address. www1 (ASLR off): пишем `*(u64*)0x40408c = 0x10203040` — по этому адресу бинарь решает, открыть ли `/flag` → `spbctf{rewrite_secret_if_u_can}`. www2 (ASLR on): адреса неизвестны, но `bufinit` свалил `/proc/self/maps` в буфер и печатает его — база libc известна **без всякого переполнения**; пишем `system` в `puts@GOT` (0x404018), затем в main вводим `/bin/sh` — `puts(buf)` превращается в `system("/bin/sh")` → `spbctf{7a280c79b9cd7576783cd017d4c04cd2b3b8f917}`. Урок: GOT — любимая цель WWW, одна запись заменяет функцию целиком (lazy binding держит GOT на PLT-заглушке до первого вызова).' },
+        { type: 'p', text: 'WWW (write-what-where) — то же «запиши что-куда», но через **легальный API** программы: промпт сам просит value и address. www1 (ASLR off): пишем `*(u64*)0x40408c = 0x10203040` — по этому адресу бинарь решает, открыть ли `/flag` → `spbctf{REDACTED}`. www2 (ASLR on): адреса неизвестны, но `bufinit` свалил `/proc/self/maps` в буфер и печатает его — база libc известна **без всякого переполнения**; пишем `system` в `puts@GOT` (0x404018), затем в main вводим `/bin/sh` — `puts(buf)` превращается в `system("/bin/sh")` → `spbctf{REDACTED}`. Урок: GOT — любимая цель WWW, одна запись заменяет функцию целиком (lazy binding держит GOT на PLT-заглушке до первого вызова).' },
         { type: 'sub', text: 'intruder_1/2 (11691/11692): WWW через знаковый индекс' },
-        { type: 'p', text: 'API сервиса даёт `view(idx)` (печать `rooms[idx]`) и `order(idx, val)`; индекс знаковый и не проверяется: `view(-17)` печатает `puts@got` → база libc; `order(-12, system)` пишет system в `strcmp@GOT`; следующая команда `/bin/sh` проходит через strcmp → шелл. Арифметика индекса: `idx = (цель - rooms) // 8` — отрицательный индекс это просто «до начала массива» в том же адресном пространстве. Флаги: `SPBCTF{1Nt_UND3R_15_345Y}`, `SPBCTF{wR173_w17H_WWW_VU1N}`.' },
+        { type: 'p', text: 'API сервиса даёт `view(idx)` (печать `rooms[idx]`) и `order(idx, val)`; индекс знаковый и не проверяется: `view(-17)` печатает `puts@got` → база libc; `order(-12, system)` пишет system в `strcmp@GOT`; следующая команда `/bin/sh` проходит через strcmp → шелл. Арифметика индекса: `idx = (цель - rooms) // 8` — отрицательный индекс это просто «до начала массива» в том же адресном пространстве. Флаги: `SPBCTF{REDACTED}`, `SPBCTF{REDACTED}`.' },
         { type: 'sub', text: 'rhook (11654): хук через offset-API' },
-        { type: 'p', text: 'Меню даёт «offset»: `write(1, rbp-0x30+off, 8)` и `read(0, rbp-0x30+off, 8)` — leak libc, затем по смещению до `save_name_hook` пишем адрес `system`, а `save_name("/bin/sh")` вызывает хук → `spbctf{just_hook_it_and_go}`. Мораль: легальный API с «настройкой смещения» — тот же WWW, просто замаскированный; относительный указатель `rbp-0x30+off` страдает тем же, что intruder, — отсутствием проверки диапазона.' },
+        { type: 'p', text: 'Меню даёт «offset»: `write(1, rbp-0x30+off, 8)` и `read(0, rbp-0x30+off, 8)` — leak libc, затем по смещению до `save_name_hook` пишем адрес `system`, а `save_name("/bin/sh")` вызывает хук → `spbctf{REDACTED}`. Мораль: легальный API с «настройкой смещения» — тот же WWW, просто замаскированный; относительный указатель `rbp-0x30+off` страдает тем же, что intruder, — отсутствием проверки диапазона.' },
         { type: 'p', text: '**Защита.** Первая линия — никогда `printf(user_input)`, только `printf("%s", input)`. Вторая — компилятор: `-Wformat-security` предупреждает о небезопасных форматах, `-D_FORTIFY_SOURCE=2` подменяет `printf` на `__printf_chk`, который запрещает `%n` в форматах, лежащих в writable-памяти, и проверяет границы `%N$`. Третья — full RELRO: GOT read-only, подмена функций через WWW не работает (остаются хуки, структуры libc, `atexit`-таблицы). Четвёртая — API-индексы беззнаковые с проверкой диапазона (класс intruder). Наконец, `%n` в пользовательских программах почти всегда можно признать ненужным и запретить на ревью.' },
         { type: 'table', head: ['Задача', 'Порт', 'Приём', 'Флаг'], rows: [
-          ['AR1', '11681', 'printf %s читает секрет по фикс. адресу', 'spbctf{0x2137761165239512}'],
-          ['www1', '11683', 'WWW по константному адресу', 'spbctf{rewrite_secret_if_u_can}'],
-          ['www2', '11656', 'WWW + leak maps → GOT-подмена puts', 'spbctf{7a280c79b9cd7576783cd017d4c04cd2b3b8f917}'],
-          ['FS1', '11657', 'fmt %s: адрес в собственном буфере', 'spbctf{8a157ece7dfe23b65a435ba2abb390fe48f7ce39}'],
-          ['rw', '11641', 'ROP leak → stage2 system (мостик к p07)', 'spbctf{0ad855e3d31ccde33106baa24dad9c25}'],
-          ['rhook', '11654', 'хук через offset-API (rbp-0x30+off)', 'spbctf{just_hook_it_and_go}'],
-          ['intruder_1', '11691', 'индекс -17/-12 → GOT strcmp', 'SPBCTF{1Nt_UND3R_15_345Y}'],
-          ['intruder_2', '11692', 'индекс -13/-9', 'SPBCTF{wR173_w17H_WWW_VU1N}'],
-          ['glo', '11690', 'snprintf(fmt) + %38$ на password', 'SPBCTF{R34D_U51N_F53}'],
-          ['exit', '11640', 'fmt %hn: exit@got → main, две halfword-записи', 'spbctf{e55eae48905b1fed6d37971bec5f4361}'],
-          ['secret_v2', '11642', 'fmt leak без %n (символ n запрещён)', 'spbctf{961bbb6be9eb212fe5a7b41ad95182b5}'],
+          ['AR1', '11681', 'printf %s читает секрет по фикс. адресу', 'spbctf{REDACTED}'],
+          ['www1', '11683', 'WWW по константному адресу', 'spbctf{REDACTED}'],
+          ['www2', '11656', 'WWW + leak maps → GOT-подмена puts', 'spbctf{REDACTED}'],
+          ['FS1', '11657', 'fmt %s: адрес в собственном буфере', 'spbctf{REDACTED}'],
+          ['rw', '11641', 'ROP leak → stage2 system (мостик к p07)', 'spbctf{REDACTED}'],
+          ['rhook', '11654', 'хук через offset-API (rbp-0x30+off)', 'spbctf{REDACTED}'],
+          ['intruder_1', '11691', 'индекс -17/-12 → GOT strcmp', 'SPBCTF{REDACTED}'],
+          ['intruder_2', '11692', 'индекс -13/-9', 'SPBCTF{REDACTED}'],
+          ['glo', '11690', 'snprintf(fmt) + %38$ на password', 'SPBCTF{REDACTED}'],
+          ['exit', '11640', 'fmt %hn: exit@got → main, две halfword-записи', 'spbctf{REDACTED}'],
+          ['secret_v2', '11642', 'fmt leak без %n (символ n запрещён)', 'spbctf{REDACTED}'],
         ] },
         { type: 'list', ordered: true, items: [
           '**Признак**: пользовательская строка доходит до printf/snprintf/syslog как формат (в декомпиле — `printf(buf)` без второго аргумента).',

